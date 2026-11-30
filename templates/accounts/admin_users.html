@@ -1,0 +1,36 @@
+{% extends "base_dashboard.html" %}
+{% block title %}User Management | Industrial Portal{% endblock %}
+{% block sidebar_label %}Administration{% endblock %}
+{% block sidebar_nav %}
+  <li><a href="{% url 'accounts:admin_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+  <li><a href="{% url 'accounts:admin_users' %}" class="active"><i data-lucide="users" class="nav-icon"></i> User Management</a></li>
+  <li><a href="{% url 'departments:list' %}"><i data-lucide="building" class="nav-icon"></i> Departments</a></li>
+  <li><a href="{% url 'audit:list' %}"><i data-lucide="scroll-text" class="nav-icon"></i> Audit Logs</a></li>
+  <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+{% endblock %}
+{% block topbar_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header"><h1>User Management</h1><p>View registered users and their roles. Full admin CRUD will be expanded in Phase 4.</p></div>
+<div class="card">
+  <div class="card-header">All Users</div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Verified</th><th>Joined</th></tr></thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td class="fw-medium">{{ u.get_full_name|default:"-" }}</td>
+          <td>{{ u.username }}</td>
+          <td>{{ u.email }}</td>
+          <td><span class="badge bg-navy-soft text-navy">{{ u.get_role_display }}</span></td>
+          <td>{% if u.email_verified %}<span class="badge-status status-approved">Yes</span>{% else %}<span class="badge-status status-pending">No</span>{% endif %}</td>
+          <td class="text-muted small">{{ u.date_joined|date:"M d, Y" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><h3>No users</h3></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

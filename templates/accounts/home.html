@@ -1,0 +1,158 @@
+{% extends "base_public.html" %}
+{% load static %}
+{% block title %}Industrial Approvals &amp; Government Support Portal{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <div class="hero-eyebrow"><i data-lucide="shield-check" style="width:14px;height:14px;"></i> Academic prototype &middot; Demo data only</div>
+        <h1>One portal for industrial approvals and government support.</h1>
+        <p class="lead mb-4">Streamline industrial approvals, departmental reviews, compliance tracking, inspections, and scheme discovery through a single, transparent digital platform.</p>
+        <div class="d-flex flex-wrap gap-2 mb-4">
+          <a href="{% url 'accounts:register' %}" class="btn btn-primary px-4 py-2">Register as Industrialist</a>
+          <a href="{% url 'accounts:login' %}" class="btn btn-outline-primary px-4 py-2">Sign In</a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 small text-muted">
+          <div class="d-flex align-items-center gap-2"><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--teal);"></i> Role-based access</div>
+          <div class="d-flex align-items-center gap-2"><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--teal);"></i> Parallel departmental reviews</div>
+          <div class="d-flex align-items-center gap-2"><i data-lucide="check-circle-2" style="width:16px;height:16px;color:var(--teal);"></i> Audit-ready tracking</div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="fw-semibold text-navy">Application Overview</div>
+              <div class="small text-muted">Consolidated departmental status</div>
+            </div>
+            <span class="badge-status status-under_review">Under Review</span>
+          </div>
+          <div class="row g-3 mb-3">
+            <div class="col-4"><div class="p-3 rounded-3" style="background:var(--bg);"><div class="small text-muted">Applications</div><div class="fw-bold text-navy fs-4">{{ stats.applications }}</div></div></div>
+            <div class="col-4"><div class="p-3 rounded-3" style="background:var(--bg);"><div class="small text-muted">Businesses</div><div class="fw-bold text-navy fs-4">{{ stats.businesses }}</div></div></div>
+            <div class="col-4"><div class="p-3 rounded-3" style="background:var(--bg);"><div class="small text-muted">Departments</div><div class="fw-bold text-navy fs-4">{{ stats.departments }}</div></div></div>
+          </div>
+          <div class="d-flex flex-column gap-2">
+            {% for dept in "Environment,Fire & Safety,Land & Planning,Labour"|make_list %}{% endfor %}
+            <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border"><div class="small fw-medium">Environment Department</div><span class="badge-status status-approved">Approved</span></div>
+            <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border"><div class="small fw-medium">Fire &amp; Safety Department</div><span class="badge-status status-under_review">Under Review</span></div>
+            <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border"><div class="small fw-medium">Land &amp; Planning Department</div><span class="badge-status status-pending">Pending</span></div>
+            <div class="d-flex justify-content-between align-items-center p-3 rounded-3 border"><div class="small fw-medium">Labour Department</div><span class="badge-status status-not_started">Not Started</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-white border-top border-bottom" id="services">
+  <div class="container">
+    <h2 class="section-title">Platform services</h2>
+    <p class="section-subtitle">A complete digital workflow for industrial governance, from application submission to inspection and grievance resolution.</p>
+    <div class="row g-4">
+      {% comment %}Service cards{% endcomment %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon bg-navy-soft text-navy"><i data-lucide="file-check-2" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Single-Window Approvals</h3>
+          <p class="text-muted small mb-0">Submit applications once and route them to multiple departments for parallel review.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon" style="background:var(--teal-soft);color:var(--teal);"><i data-lucide="git-branch" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Parallel Departmental Workflow</h3>
+          <p class="text-muted small mb-0">Each department reviews independently with its own status, remarks, and decision timeline.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon" style="background:var(--saffron-soft);color:#b45309;"><i data-lucide="clipboard-check" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Compliance Management</h3>
+          <p class="text-muted small mb-0">Track renewals, deadlines, expired certificates, and regulatory obligations.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon bg-navy-soft text-navy"><i data-lucide="building-2" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Inspection Management</h3>
+          <p class="text-muted small mb-0">Schedule site visits, capture findings, upload evidence, and submit inspection reports.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon" style="background:var(--teal-soft);color:var(--teal);"><i data-lucide="landmark" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Government Scheme Discovery</h3>
+          <p class="text-muted small mb-0">Find relevant subsidies and support programs with eligibility filters and clear demo labeling.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 p-4">
+          <div class="feature-icon" style="background:var(--saffron-soft);color:#b45309;"><i data-lucide="message-square-warning" style="width:22px;height:22px;"></i></div>
+          <h3 class="h6 fw-semibold text-navy">Grievance Redressal</h3>
+          <p class="text-muted small mb-0">Submit grievances, track ticket status, and communicate with assigned departments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how-it-works">
+  <div class="container">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <h2 class="section-title">How it works</h2>
+        <p class="text-muted mb-4">A transparent process from registration to final decision, with every departmental action recorded.</p>
+        <a href="{% url 'accounts:register' %}" class="btn btn-primary">Get started</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="d-flex flex-column gap-4">
+          <div class="d-flex gap-3"><div class="step-num">1</div><div><div class="fw-semibold text-navy">Register your industrial unit</div><div class="text-muted small">Create an account and add your business details, land information, and contact data.</div></div></div>
+          <div class="d-flex gap-3"><div class="step-num">2</div><div><div class="fw-semibold text-navy">Apply through the single window</div><div class="text-muted small">Select the approval, complete the multi-step form, upload documents, and submit.</div></div></div>
+          <div class="d-flex gap-3"><div class="step-num">3</div><div><div class="fw-semibold text-navy">Departments review in parallel</div><div class="text-muted small">Environment, Fire, Land, Labour and other departments review independently with remarks.</div></div></div>
+          <div class="d-flex gap-3"><div class="step-num">4</div><div><div class="fw-semibold text-navy">Track consolidated status</div><div class="text-muted small">Monitor every departmental decision, respond to corrections, and receive final outcome.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section bg-white border-top border-bottom">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <h2 class="section-title">Built for all stakeholders</h2>
+        <p class="text-muted mb-0">Dedicated experiences for industrialists, government officers, inspectors, and administrators — with strict role-based access and audit logging.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="card p-4">
+          <div class="d-flex flex-column gap-3">
+            <div class="d-flex align-items-center justify-content-between"><div class="d-flex align-items-center gap-2"><i data-lucide="factory" style="width:18px;height:18px;color:var(--navy);"></i><span class="fw-medium">Industrialist</span></div><span class="small text-muted">Apply &amp; track</span></div>
+            <div class="d-flex align-items-center justify-content-between"><div class="d-flex align-items-center gap-2"><i data-lucide="building" style="width:18px;height:18px;color:var(--navy);"></i><span class="fw-medium">Government Officer</span></div><span class="small text-muted">Review &amp; decide</span></div>
+            <div class="d-flex align-items-center justify-content-between"><div class="d-flex align-items-center gap-2"><i data-lucide="clipboard-list" style="width:18px;height:18px;color:var(--navy);"></i><span class="fw-medium">Inspector</span></div><span class="small text-muted">Inspect &amp; report</span></div>
+            <div class="d-flex align-items-center justify-content-between"><div class="d-flex align-items-center gap-2"><i data-lucide="shield" style="width:18px;height:18px;color:var(--navy);"></i><span class="fw-medium">Super Administrator</span></div><span class="small text-muted">Manage &amp; monitor</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="contact">
+  <div class="container">
+    <div class="card p-4 p-lg-5">
+      <div class="row g-4 align-items-center">
+        <div class="col-lg-8">
+          <h2 class="h3 fw-bold text-navy mb-2">Need help with the portal?</h2>
+          <p class="text-muted mb-0">This is an academic prototype demonstrating an industrial e-governance workflow. For demo access, use the provided role accounts on the sign-in page.</p>
+        </div>
+        <div class="col-lg-4 text-lg-end">
+          <a href="{% url 'accounts:login' %}" class="btn btn-primary px-4">View Demo Accounts</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

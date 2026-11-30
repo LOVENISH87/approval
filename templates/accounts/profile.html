@@ -1,0 +1,68 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Profile & Settings | Industrial Portal{% endblock %}
+{% block sidebar_label %}Account{% endblock %}
+{% block sidebar_nav %}
+  {% if request.user.role == 'industrialist' %}
+    <li><a href="{% url 'accounts:industrialist_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'industries:list' %}"><i data-lucide="factory" class="nav-icon"></i> My Industrial Units</a></li>
+    <li><a href="{% url 'approvals:my_applications' %}"><i data-lucide="files" class="nav-icon"></i> My Applications</a></li>
+    <li><a href="{% url 'accounts:profile' %}" class="active"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% elif request.user.role == 'officer' %}
+    <li><a href="{% url 'accounts:officer_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'approvals:officer_assigned' %}"><i data-lucide="inbox" class="nav-icon"></i> Assigned Applications</a></li>
+    <li><a href="{% url 'accounts:profile' %}" class="active"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% elif request.user.role == 'inspector' %}
+    <li><a href="{% url 'accounts:inspector_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'inspections:list' %}"><i data-lucide="clipboard-list" class="nav-icon"></i> Inspections</a></li>
+    <li><a href="{% url 'accounts:profile' %}" class="active"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% else %}
+    <li><a href="{% url 'accounts:admin_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'accounts:admin_users' %}"><i data-lucide="users" class="nav-icon"></i> User Management</a></li>
+    <li><a href="{% url 'accounts:profile' %}" class="active"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% endif %}
+{% endblock %}
+{% block topbar_title %}Profile &amp; Settings{% endblock %}
+{% block content %}
+<div class="page-header"><h1>Profile &amp; Settings</h1><p>Manage your account information and profile details.</p></div>
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Account Information</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-sm-6"><label class="form-label">First name</label>{{ form.first_name }}</div>
+            <div class="col-sm-6"><label class="form-label">Last name</label>{{ form.last_name }}</div>
+            <div class="col-sm-6"><label class="form-label">Email</label>{{ form.email }}</div>
+            <div class="col-sm-6"><label class="form-label">Phone</label>{{ form.phone }}</div>
+            <div class="col-sm-6"><label class="form-label">Organization</label>{{ form.organization }}</div>
+            <div class="col-sm-6"><label class="form-label">Designation</label>{{ form.designation }}</div>
+            <div class="col-sm-6"><label class="form-label">Employee ID</label>{{ form.employee_id }}</div>
+            <div class="col-12"><label class="form-label">Address</label>{{ form.address }}</div>
+          </div>
+          <div class="mt-4"><button type="submit" class="btn btn-primary">Save Changes</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card mb-4">
+      <div class="card-header">Account Status</div>
+      <div class="card-body">
+        <div class="mb-3"><div class="small text-muted">Role</div><div class="fw-medium">{{ request.user.get_role_display }}</div></div>
+        <div class="mb-3"><div class="small text-muted">Username</div><div class="fw-medium">{{ request.user.username }}</div></div>
+        <div class="mb-3"><div class="small text-muted">Email verification</div>
+          {% if request.user.email_verified %}
+            <span class="badge-status status-approved">Verified</span>
+          {% else %}
+            <span class="badge-status status-pending">Not verified</span>
+            <div class="mt-2"><a href="{% url 'accounts:resend_verification' %}" class="btn btn-sm btn-outline-primary">Resend verification email</a></div>
+          {% endif %}
+        </div>
+        <div><div class="small text-muted">Password</div><a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none">Reset password</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

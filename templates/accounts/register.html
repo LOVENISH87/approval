@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Register | Industrial Portal{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <div>
+      <a href="{% url 'accounts:home' %}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none mb-5">
+        <span class="brand-mark">IP</span>
+        <span class="fw-semibold">Industrial Portal</span>
+      </a>
+      <div class="hero-eyebrow" style="background:rgba(230,154,46,0.15);color:#f0b45a;">Industrialist Registration</div>
+      <h1 class="fw-bold mb-3" style="font-size:2.2rem;line-height:1.2;letter-spacing:-0.02em;">Register your business<br>on the portal.</h1>
+      <p class="text-white-50" style="max-width:28rem;line-height:1.7;">Create an account to apply for approvals, track compliance, discover government schemes, and manage grievances in one place.</p>
+    </div>
+    <div class="small text-white-50">Officer, inspector, and administrator accounts are provisioned by system administrators.</div>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card" style="max-width:560px;">
+      <div class="card p-4 p-md-5">
+        <div class="mb-4">
+          <h1 class="h3 fw-bold text-navy mb-1">Create account</h1>
+          <p class="text-muted mb-0">Register as an industrialist to access the portal.</p>
+        </div>
+        {% include "includes/messages.html" %}
+        {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors }}</div>{% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label class="form-label">First name</label>
+              {{ form.first_name }}
+              {% for e in form.first_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Last name</label>
+              {{ form.last_name }}
+              {% for e in form.last_name.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Username</label>
+              {{ form.username }}
+              {% for e in form.username.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Phone</label>
+              {{ form.phone }}
+              {% for e in form.phone.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Email</label>
+              {{ form.email }}
+              {% for e in form.email.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-12">
+              <label class="form-label">Account type</label>
+              {{ form.role }}
+              <div class="form-text">{{ form.role.help_text }}</div>
+              {% for e in form.role.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Password</label>
+              {{ form.password1 }}
+              {% for e in form.password1.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+            <div class="col-sm-6">
+              <label class="form-label">Confirm password</label>
+              {{ form.password2 }}
+              {% for e in form.password2.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary w-100 py-2 mt-4">Create account</button>
+        </form>
+        <p class="text-center small text-muted mt-4 mb-0">
+          Already have an account? <a href="{% url 'accounts:login' %}" class="text-decoration-none fw-medium">Sign in</a>
+        </p>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

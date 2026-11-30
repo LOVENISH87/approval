@@ -1,0 +1,51 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Inspector Dashboard | Industrial Portal{% endblock %}
+{% block sidebar_label %}Inspector{% endblock %}
+{% block sidebar_nav %}
+  <li><a href="{% url 'accounts:inspector_dashboard' %}" class="active"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+  <li><a href="{% url 'inspections:list' %}"><i data-lucide="clipboard-list" class="nav-icon"></i> Inspections</a></li>
+  <li><a href="{% url 'inspections:list' %}?status=scheduled"><i data-lucide="calendar" class="nav-icon"></i> Upcoming Visits</a></li>
+  <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
+  <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+{% endblock %}
+{% block topbar_title %}Inspector Dashboard{% endblock %}
+{% block topbar_subtitle %}Inspection assignments and site visit reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>Inspector Dashboard</h1>
+  <p>Manage assigned inspections, upcoming site visits, and submitted reports.</p>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Total Inspections</div><div class="stat-value">{{ total_inspections }}</div></div><div class="stat-icon bg-navy-soft text-navy"><i data-lucide="clipboard-list" style="width:20px;height:20px;"></i></div></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Upcoming Visits</div><div class="stat-value">{{ upcoming_inspections }}</div></div><div class="stat-icon" style="background:#fff4df;color:#b45309;"><i data-lucide="calendar" style="width:20px;height:20px;"></i></div></div></div></div>
+  <div class="col-sm-6 col-xl-4"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Completed</div><div class="stat-value">{{ completed_inspections }}</div></div><div class="stat-icon" style="background:#e7f6ee;color:#16794e;"><i data-lucide="check-circle-2" style="width:20px;height:20px;"></i></div></div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <span>Assigned Inspections</span>
+    <a href="{% url 'inspections:list' %}" class="btn btn-sm btn-outline-primary">View all</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr><th>Inspection</th><th>Industrial Unit</th><th>Scheduled</th><th>Type</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        {% for insp in assigned_inspections %}
+        <tr>
+          <td class="fw-medium">{{ insp.inspection_number }}</td>
+          <td>{{ insp.industrial_unit.name }}</td>
+          <td class="text-muted small">{{ insp.scheduled_date|date:"M d, Y" }}</td>
+          <td>{{ insp.get_inspection_type_display }}</td>
+          <td><span class="badge-status status-{{ insp.status }}">{{ insp.get_status_display }}</span></td>
+          <td><a href="{% url 'inspections:detail' insp.pk %}" class="btn btn-sm btn-outline-primary">Open</a></td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6"><div class="empty-state py-4"><div class="empty-icon"><i data-lucide="clipboard-list" style="width:24px;height:24px;"></i></div><h3>No inspections assigned</h3><p>Assigned inspections and site visits will appear here.</p></div></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
