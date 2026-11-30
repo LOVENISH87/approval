@@ -1,0 +1,48 @@
+{% extends base_template|default:"base_dashboard.html" %}
+{% block title %}{{ page_title }} | Industrial Portal{% endblock %}
+{% block sidebar_label %}{{ sidebar_label|default:"Navigation" }}{% endblock %}
+{% block sidebar_nav %}
+  {% if request.user.role == 'industrialist' %}
+    <li><a href="{% url 'accounts:industrialist_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'industries:list' %}"><i data-lucide="factory" class="nav-icon"></i> My Industrial Units</a></li>
+    <li><a href="{% url 'approvals:catalogue' %}"><i data-lucide="file-plus-2" class="nav-icon"></i> Apply for Approval</a></li>
+    <li><a href="{% url 'approvals:my_applications' %}"><i data-lucide="files" class="nav-icon"></i> My Applications</a></li>
+    <li><a href="{% url 'compliance:my_compliance' %}"><i data-lucide="clipboard-check" class="nav-icon"></i> Compliance</a></li>
+    <li><a href="{% url 'schemes:list' %}"><i data-lucide="landmark" class="nav-icon"></i> Government Schemes</a></li>
+    <li><a href="{% url 'grievances:my_grievances' %}"><i data-lucide="message-square-warning" class="nav-icon"></i> Grievances</a></li>
+    <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
+    <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% elif request.user.role == 'officer' %}
+    <li><a href="{% url 'accounts:officer_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'approvals:officer_assigned' %}"><i data-lucide="inbox" class="nav-icon"></i> Assigned Applications</a></li>
+    <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
+    <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% elif request.user.role == 'inspector' %}
+    <li><a href="{% url 'accounts:inspector_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'inspections:list' %}"><i data-lucide="clipboard-list" class="nav-icon"></i> Inspections</a></li>
+    <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
+    <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% else %}
+    <li><a href="{% url 'accounts:admin_dashboard' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
+    <li><a href="{% url 'accounts:admin_users' %}"><i data-lucide="users" class="nav-icon"></i> User Management</a></li>
+    <li><a href="{% url 'departments:list' %}"><i data-lucide="building" class="nav-icon"></i> Departments</a></li>
+    <li><a href="{% url 'audit:list' %}"><i data-lucide="scroll-text" class="nav-icon"></i> Audit Logs</a></li>
+    <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
+  {% endif %}
+{% endblock %}
+{% block topbar_title %}{{ page_title }}{% endblock %}
+{% block topbar_subtitle %}{{ page_subtitle|default:"This module is being built." }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1>{{ page_title }}</h1>
+  <p>{{ page_subtitle|default:"This section is part of the platform rollout and will be fully implemented in upcoming phases." }}</p>
+</div>
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon"><i data-lucide="{{ page_icon|default:'construction' }}" style="width:24px;height:24px;"></i></div>
+    <h3>{{ page_title }}</h3>
+    <p>{{ page_message|default:"This module shell is in place. Functionality will be delivered in the next implementation phase." }}</p>
+    <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-primary btn-sm">Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}

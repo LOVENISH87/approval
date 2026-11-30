@@ -1,0 +1,9 @@
+{% extends "base_dashboard.html" %}
+{% block title %}Sign Out | Industrial Portal{% endblock %}
+{% block topbar_title %}Sign Out{% endblock %}
+{% block sidebar_nav %}
+<li><a href="{% url 'accounts:dashboard_redirect' %}"><i data-lucide="layout-dashboard" class="nav-icon"></i> Dashboard</a></li>
+{% endblock %}
+{% block content %}
+<div class="row justify-content-center"><div class="col-md-6"><div class="card p-4 text-center"><h1 class="h4 fw-bold text-navy">Sign out?</h1><p class="text-muted">You will be signed out of your current session.</p><form method="post">{% csrf_token %}<button type="submit" class="btn btn-primary">Sign out</button> <a href="{% url 'accounts:dashboard_redirect' %}" class="btn btn-outline-secondary">Cancel</a></form></div></div></div>
+{% endblock %}

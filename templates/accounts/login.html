@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Industrial Portal{% endblock %}
+{% block body_class %}bg-light{% endblock %}
+{% block body %}
+<div class="auth-wrap">
+  <aside class="auth-aside">
+    <div>
+      <a href="{% url 'accounts:home' %}" class="d-inline-flex align-items-center gap-2 text-white text-decoration-none mb-5">
+        <span class="brand-mark">IP</span>
+        <span class="fw-semibold">Industrial Portal</span>
+      </a>
+      <div class="hero-eyebrow" style="background:rgba(230,154,46,0.15);color:#f0b45a;">Single-Window System</div>
+      <h1 class="fw-bold mb-3" style="font-size:2.4rem;line-height:1.2;letter-spacing:-0.02em;">Industrial approvals,<br>simplified.</h1>
+      <p class="text-white-50 mb-0" style="max-width:28rem;line-height:1.7;">A unified platform for industrialists, government officers, inspectors, and administrators to manage approvals, compliance, and support services.</p>
+    </div>
+    <div class="small text-white-50">
+      <div class="d-flex gap-4">
+        <div><div class="fw-semibold text-white">4 Roles</div><div>Dedicated portals</div></div>
+        <div><div class="fw-semibold text-white">Parallel</div><div>Dept. reviews</div></div>
+        <div><div class="fw-semibold text-white">Secure</div><div>Role-based access</div></div>
+      </div>
+    </div>
+  </aside>
+  <main class="auth-main">
+    <div class="auth-card">
+      <div class="card p-4 p-md-5">
+        <div class="mb-4">
+          <h1 class="h3 fw-bold text-navy mb-1">Sign in</h1>
+          <p class="text-muted mb-0">Access your portal dashboard.</p>
+        </div>
+        {% include "includes/messages.html" %}
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="id_username">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors|join:", " }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between">
+              <label class="form-label" for="id_password">Password</label>
+              <a href="{% url 'accounts:password_reset' %}" class="small text-decoration-none">Forgot password?</a>
+            </div>
+            {{ form.password }}
+            {% if form.password.errors %}<div class="text-danger small mt-1">{{ form.password.errors|join:", " }}</div>{% endif %}
+          </div>
+          {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+          <button type="submit" class="btn btn-primary w-100 py-2">Sign in</button>
+        </form>
+        <p class="text-center small text-muted mt-4 mb-0">
+          New industrialist? <a href="{% url 'accounts:register' %}" class="text-decoration-none fw-medium">Create an account</a>
+        </p>
+        <hr class="my-4">
+        <div class="small text-muted">
+          <div class="fw-semibold text-dark mb-2">Demo accounts</div>
+          <div class="row g-2">
+            <div class="col-6"><span class="text-muted">Industrialist:</span> <code>industrialist</code></div>
+            <div class="col-6"><span class="text-muted">Officer:</span> <code>officer</code></div>
+            <div class="col-6"><span class="text-muted">Inspector:</span> <code>inspector</code></div>
+            <div class="col-6"><span class="text-muted">Admin:</span> <code>admin</code></div>
+          </div>
+          <div class="mt-1">Password for all demo accounts: <code>Demo@12345</code></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}

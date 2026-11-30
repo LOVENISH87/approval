@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block body %}
+<div class="app-shell">
+  <div class="sidebar-overlay" data-sidebar-toggle></div>
+  <aside class="sidebar">
+    <a href="{% url 'accounts:dashboard_redirect' %}" class="sidebar-brand">
+      <span class="brand-mark">IP</span>
+      <div>
+        <div class="fw-semibold" style="font-size:0.92rem;line-height:1.2;">Industrial Portal</div>
+        <div style="font-size:0.7rem;color:rgba(255,255,255,0.55);">Single-Window System</div>
+      </div>
+    </a>
+
+    <div class="sidebar-label">{% block sidebar_label %}Navigation{% endblock %}</div>
+    <ul class="sidebar-nav">
+      {% block sidebar_nav %}{% endblock %}
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <div class="rounded-circle bg-white bg-opacity-10 d-grid" style="width:32px;height:32px;place-items:center;font-size:0.75rem;font-weight:700;">
+          {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}
+        </div>
+        <div style="min-width:0;">
+          <div class="text-white fw-medium text-truncate" style="font-size:0.8rem;">{{ request.user.get_full_name|default:request.user.username }}</div>
+          <div class="text-truncate" style="font-size:0.7rem;">{{ request.user.get_role_display }}</div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm w-100 text-start px-2" style="color:rgba(255,255,255,0.7);background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);">
+          <i data-lucide="log-out" style="width:14px;height:14px;vertical-align:-2px;"></i> Sign out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-sm btn-outline-secondary mobile-menu-btn" data-sidebar-toggle type="button" aria-label="Menu">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i>
+        </button>
+        <div>
+          <p class="topbar-title">{% block topbar_title %}Dashboard{% endblock %}</p>
+          <p class="topbar-subtitle d-none d-md-block">{% block topbar_subtitle %}Industrial Approvals &amp; Government Support Portal{% endblock %}</p>
+        </div>
+      </div>
+      <div class="d-flex align-items-center gap-2">
+        <a href="{% url 'notifications:list' %}" class="btn btn-sm btn-outline-secondary position-relative" aria-label="Notifications">
+          <i data-lucide="bell" style="width:16px;height:16px;"></i>
+          {% if unread_notification_count %}
+          <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">{{ unread_notification_count }}</span>
+          {% endif %}
+        </a>
+        <span class="badge bg-navy-soft text-navy d-none d-sm-inline-flex px-2 py-2">{{ request.user.get_role_display }}</span>
+      </div>
+    </header>
+
+    <main class="content">
+      {% include "includes/messages.html" %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
