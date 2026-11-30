@@ -1,0 +1,59 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Home | Industry Services Portal{% endblock %}
+
+{% block content %}
+    <section class="hero">
+        <span class="eyebrow">One portal. Clearer processes.</span>
+        <h2>Make industrial services simpler and more transparent.</h2>
+        <p>Manage company profiles, track approvals and compliance deadlines, and keep government support applications together.</p>
+        {% if user.is_authenticated %}
+            <a class="button" href="{% url 'dashboard' %}">Go to Dashboard</a>
+        {% else %}
+            <a class="button" href="{% url 'register' %}">Get Started</a>
+        {% endif %}
+    </section>
+
+    <section class="feature-grid" aria-label="Portal services">
+        <article class="card feature-card">
+            <span class="feature-icon">01</span>
+            <h3>Industrial Approvals</h3>
+            <p>Submit approval requests and keep each request, due date, and decision easy to find.</p>
+        </article>
+        <article class="card feature-card">
+            <span class="feature-icon">02</span>
+            <h3>Compliance Tracking</h3>
+            <p>See compliance items and action-required updates in one clear, organized dashboard.</p>
+        </article>
+        <article class="card feature-card">
+            <span class="feature-icon">03</span>
+            <h3>Government Support Services</h3>
+            <p>Record applications for relevant support schemes and follow their review status.</p>
+        </article>
+    </section>
+
+    <section class="section">
+        <h2 class="page-heading">How it works</h2>
+        <p class="intro">A straightforward path from registration to status tracking.</p>
+        <div class="steps">
+            <div class="card step"><span class="step-number">1</span><div><strong>Create your profile</strong><br>Register your business details once.</div></div>
+            <div class="card step"><span class="step-number">2</span><div><strong>Submit a request</strong><br>Choose an approval, compliance item, or support service.</div></div>
+            <div class="card step"><span class="step-number">3</span><div><strong>Track progress</strong><br>Review dates and status updates from your dashboard.</div></div>
+        </div>
+    </section>
+
+    <section class="stats-grid" aria-label="Portal overview">
+        <article class="card stat-card">
+            <p class="stat-label">Industry profiles</p>
+            <p class="stat-value">{{ industry_count }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Approval and compliance items</p>
+            <p class="stat-value">{{ approval_count }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Support service requests</p>
+            <p class="stat-value">{{ support_count }}</p>
+        </article>
+    </section>
+{% endblock %}

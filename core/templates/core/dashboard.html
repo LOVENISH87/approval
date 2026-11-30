@@ -1,0 +1,129 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard | Industry Services Portal{% endblock %}
+
+{% block content %}
+    <h2 class="page-heading">Your dashboard</h2>
+    <p class="intro">Your industry profiles, requests, and their latest status in one place.</p>
+
+    {% regroup approval_items|dictsort:"status" by status as approval_groups %}
+    <section class="stats-grid" aria-label="Request summary">
+        <article class="card stat-card">
+            <p class="stat-label">Total approvals / compliance</p>
+            <p class="stat-value">{{ approval_items|length }}</p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Pending items</p>
+            <p class="stat-value">
+                {% for group in approval_groups %}
+                    {% if group.grouper == 'PENDING' %}{{ group.list|length }}{% endif %}
+                {% endfor %}
+            </p>
+        </article>
+        <article class="card stat-card">
+            <p class="stat-label">Support requests</p>
+            <p class="stat-value">{{ support_requests|length }}</p>
+        </article>
+    </section>
+
+    <div class="info-bar">
+        Session section: <strong>{{ last_section }}</strong>
+        <span aria-hidden="true"> · </span>
+        Previous visit cookie: <strong>{{ previous_cookie }}</strong>
+    </div>
+
+    <section class="section">
+        <div class="section-heading">
+            <h3>Industry profiles</h3>
+            <a class="button button-secondary" href="{% url 'industry_add' %}">Register industry</a>
+        </div>
+        {% if industries %}
+            <div class="profile-grid">
+                {% for industry in industries %}
+                    <article class="card profile-card">
+                        <h4>{{ industry.company_name }}</h4>
+                        <p>{{ industry.sector }} · {{ industry.district }}</p>
+                        <p>Registered {{ industry.created_at|date:"M j, Y" }}</p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">You have not registered an industry yet. Add a profile to start submitting requests.</p>
+        {% endif %}
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h3>Approvals and compliance</h3>
+            <a class="button button-secondary" href="{% url 'approval_add' %}">Submit item</a>
+        </div>
+        {% if approval_items %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Title</th><th>Industry</th><th>Type</th><th>Due date</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in approval_items %}
+                            <tr>
+                                <td><a href="{% url 'approval_detail' item.pk %}">{{ item.title }}</a></td>
+                                <td>{{ item.industry.company_name }}</td>
+                                <td>{{ item.get_request_type_display }}</td>
+                                <td>{{ item.due_date|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if item.status == 'APPROVED' %}
+                                        <span class="status status-green">{{ item.get_status_display }}</span>
+                                    {% elif item.status == 'PENDING' %}
+                                        <span class="status status-amber">{{ item.get_status_display }}</span>
+                                    {% elif item.status == 'ACTION_REQUIRED' %}
+                                        <span class="status status-red">{{ item.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="status status-amber">{{ item.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No approval or compliance items have been submitted.</p>
+        {% endif %}
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h3>Government support services</h3>
+            <a class="button button-secondary" href="{% url 'support_add' %}">Request support</a>
+        </div>
+        {% if support_requests %}
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Scheme</th><th>Industry</th><th>Applied on</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for request_item in support_requests %}
+                            <tr>
+                                <td>{{ request_item.scheme_name }}</td>
+                                <td>{{ request_item.industry.company_name }}</td>
+                                <td>{{ request_item.applied_on|date:"M j, Y" }}</td>
+                                <td>
+                                    {% if request_item.status == 'SANCTIONED' %}
+                                        <span class="status status-green">{{ request_item.get_status_display }}</span>
+                                    {% elif request_item.status == 'UNDER_REVIEW' %}
+                                        <span class="status status-amber">{{ request_item.get_status_display }}</span>
+                                    {% else %}
+                                        <span class="status status-amber">{{ request_item.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="empty-state">No support service requests have been submitted.</p>
+        {% endif %}
+    </section>
+{% endblock %}
