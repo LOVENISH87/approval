@@ -18,6 +18,7 @@ urlpatterns = [
     path('dashboard/admin/', views.admin_dashboard, name='admin_dashboard'),
     path('profile/', views.profile, name='profile'),
     path('manage/users/', views.admin_users, name='admin_users'),
+    path('manage/users/<int:pk>/edit/', views.admin_user_edit, name='admin_user_edit'),
     path('verify-email/<uidb64>/<token>/', views.verify_email, name='verify_email'),
     path('resend-verification/', views.resend_verification, name='resend_verification'),
 

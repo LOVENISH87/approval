@@ -101,3 +101,18 @@ class StyledSetPasswordForm(SetPasswordForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control'})
+
+
+class AdminUserForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ('first_name','last_name','email','phone','role','is_active','email_verified')
+        widgets = {
+            'first_name': forms.TextInput(attrs={'class':'form-control'}),
+            'last_name': forms.TextInput(attrs={'class':'form-control'}),
+            'email': forms.EmailInput(attrs={'class':'form-control'}),
+            'phone': forms.TextInput(attrs={'class':'form-control'}),
+            'role': forms.Select(attrs={'class':'form-select'}),
+            'is_active': forms.CheckboxInput(attrs={'class':'form-check-input'}),
+            'email_verified': forms.CheckboxInput(attrs={'class':'form-check-input'}),
+        }

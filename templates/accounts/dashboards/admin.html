@@ -1,59 +1,85 @@
 {% extends "base_dashboard.html" %}
 {% block title %}Administrator Dashboard | Industrial Portal{% endblock %}
-{% block sidebar_label %}Administration{% endblock %}
-{% block sidebar_nav %}
-  <li><a href="{% url 'accounts:admin_dashboard' %}" class="active"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
-  <li><a href="{% url 'accounts:admin_users' %}"><i data-lucide="users" class="nav-icon"></i> User Management</a></li>
-  <li><a href="{% url 'departments:list' %}"><i data-lucide="building" class="nav-icon"></i> Departments</a></li>
-  <li><a href="{% url 'approvals:admin_catalogue' %}"><i data-lucide="book-open" class="nav-icon"></i> Approval Catalogue</a></li>
-  <li><a href="{% url 'schemes:admin_list' %}"><i data-lucide="landmark" class="nav-icon"></i> Schemes</a></li>
-  <li><a href="{% url 'compliance:admin_rules' %}"><i data-lucide="clipboard-check" class="nav-icon"></i> Compliance Rules</a></li>
-  <li><a href="{% url 'grievances:admin_list' %}"><i data-lucide="message-square-warning" class="nav-icon"></i> Grievances</a></li>
-  <li><a href="{% url 'analytics:dashboard' %}"><i data-lucide="bar-chart-3" class="nav-icon"></i> Analytics</a></li>
-  <li><a href="{% url 'audit:list' %}"><i data-lucide="scroll-text" class="nav-icon"></i> Audit Logs</a></li>
-  <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> System Settings</a></li>
-{% endblock %}
 {% block topbar_title %}Administrator Dashboard{% endblock %}
-{% block topbar_subtitle %}System-wide oversight and administration{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Super Administrator Dashboard</h1>
-  <p>Monitor platform activity, departmental performance, and system administration.</p>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Super Administrator Dashboard</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Monitor platform activity, departmental performance, and system administration.</p>
+  </div>
+  <a href="{% url 'analytics:dashboard' %}" class="ui-btn ui-btn-outline shrink-0"><i data-lucide="bar-chart-3"></i> Open Analytics</a>
 </div>
 
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Registered Businesses</div><div class="stat-value">{{ total_businesses }}</div></div><div class="stat-icon bg-navy-soft text-navy"><i data-lucide="factory" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Total Applications</div><div class="stat-value">{{ total_applications }}</div></div><div class="stat-icon" style="background:#e8f1ff;color:#1d4ed8;"><i data-lucide="files" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Approval Rate</div><div class="stat-value">{{ approval_rate }}%</div></div><div class="stat-icon" style="background:#e7f6ee;color:#16794e;"><i data-lucide="trending-up" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Pending Actions</div><div class="stat-value">{{ pending_actions }}</div></div><div class="stat-icon" style="background:#fff4df;color:#b45309;"><i data-lucide="clock" style="width:20px;height:20px;"></i></div></div></div></div>
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Registered Businesses</span><i data-lucide="factory" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_businesses }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Total Applications</span><i data-lucide="files" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_applications }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Approval Rate</span><i data-lucide="trending-up" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ approval_rate }}%</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Pending Actions</span><i data-lucide="clock" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ pending_actions }}</div>
+  </div>
 </div>
 
-<div class="row g-4">
-  <div class="col-lg-7">
-    <div class="card">
-      <div class="card-header">Administration Modules</div>
-      <div class="card-body">
-        <div class="row g-3">
-          <div class="col-sm-6"><a href="{% url 'accounts:admin_users' %}" class="d-flex gap-3 p-3 rounded-3 border text-decoration-none text-dark h-100"><div class="stat-icon bg-navy-soft text-navy" style="width:40px;height:40px;"><i data-lucide="users" style="width:18px;height:18px;"></i></div><div><div class="fw-medium small">User Management</div><div class="text-muted" style="font-size:0.78rem;">Manage accounts and roles</div></div></a></div>
-          <div class="col-sm-6"><a href="{% url 'departments:list' %}" class="d-flex gap-3 p-3 rounded-3 border text-decoration-none text-dark h-100"><div class="stat-icon bg-navy-soft text-navy" style="width:40px;height:40px;"><i data-lucide="building" style="width:18px;height:18px;"></i></div><div><div class="fw-medium small">Departments</div><div class="text-muted" style="font-size:0.78rem;">Configure departments</div></div></a></div>
-          <div class="col-sm-6"><a href="{% url 'approvals:admin_catalogue' %}" class="d-flex gap-3 p-3 rounded-3 border text-decoration-none text-dark h-100"><div class="stat-icon bg-navy-soft text-navy" style="width:40px;height:40px;"><i data-lucide="book-open" style="width:18px;height:18px;"></i></div><div><div class="fw-medium small">Approval Catalogue</div><div class="text-muted" style="font-size:0.78rem;">Manage approval types</div></div></a></div>
-          <div class="col-sm-6"><a href="{% url 'audit:list' %}" class="d-flex gap-3 p-3 rounded-3 border text-decoration-none text-dark h-100"><div class="stat-icon bg-navy-soft text-navy" style="width:40px;height:40px;"><i data-lucide="scroll-text" style="width:18px;height:18px;"></i></div><div><div class="fw-medium small">Audit Logs</div><div class="text-muted" style="font-size:0.78rem;">Review system activity</div></div></a></div>
-        </div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-7">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Administration Modules</h2>
+        <p class="ui-card-description">Configure departments, catalogues, rules, and users</p>
+      </div>
+      <div class="ui-card-content grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a href="{% url 'accounts:admin_users' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="users" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">User Management</div><div class="text-xs text-muted-foreground">Manage accounts and roles</div></div>
+        </a>
+        <a href="{% url 'departments:list' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="building" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">Departments</div><div class="text-xs text-muted-foreground">Configure workflow units</div></div>
+        </a>
+        <a href="{% url 'approvals:admin_catalogue' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="book-open" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">Approval Catalogue</div><div class="text-xs text-muted-foreground">Manage fees &amp; clearances</div></div>
+        </a>
+        <a href="{% url 'schemes:admin_list' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="landmark" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">Government Schemes</div><div class="text-xs text-muted-foreground">Manage support listings</div></div>
+        </a>
+        <a href="{% url 'compliance:admin_rules' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="clipboard-check" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">Compliance Rules</div><div class="text-xs text-muted-foreground">Maintain regulatory rules</div></div>
+        </a>
+        <a href="{% url 'grievances:admin_list' %}" class="flex items-center gap-3 p-3.5 rounded-md border border-border hover:bg-accent/60 transition-colors no-underline text-foreground">
+          <div class="size-9 rounded-md bg-secondary border border-border text-primary grid place-items-center shrink-0"><i data-lucide="message-square-warning" class="size-4"></i></div>
+          <div><div class="text-sm font-semibold">Grievances</div><div class="text-xs text-muted-foreground">Review &amp; resolve tickets</div></div>
+        </a>
       </div>
     </div>
   </div>
-  <div class="col-lg-5">
-    <div class="card">
-      <div class="card-header">Recent Audit Activity</div>
-      <div class="card-body">
+
+  <div class="lg:col-span-5">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Recent Audit Activity</h2>
+        <a href="{% url 'audit:list' %}" class="text-xs font-medium text-primary hover:underline no-underline">View all</a>
+      </div>
+      <div class="ui-card-content flex flex-col gap-3">
         {% for log in recent_audit_logs %}
-        <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
-          <div class="fw-medium small">{{ log.action }}</div>
-          <div class="text-muted" style="font-size:0.78rem;">{{ log.actor }} &middot; {{ log.created_at|date:"M d, Y H:i" }}</div>
+        <div class="{% if not forloop.last %}pb-3 border-b border-border{% endif %}">
+          <div class="text-sm font-medium text-foreground">{{ log.action }}</div>
+          <div class="text-xs text-muted-foreground tabular-nums mt-0.5">{{ log.actor }} &middot; {{ log.created_at|date:"M d, Y H:i" }}</div>
         </div>
         {% empty %}
-        <p class="text-muted small mb-0">Audit activity will appear as the system is used.</p>
+        <p class="text-xs text-muted-foreground m-0">Audit activity will appear as the system is used.</p>
         {% endfor %}
       </div>
     </div>
