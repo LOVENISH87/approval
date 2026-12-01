@@ -1,100 +1,132 @@
 {% extends "base_dashboard.html" %}
 {% block title %}Industrialist Dashboard | Industrial Portal{% endblock %}
-{% block sidebar_label %}Industrialist{% endblock %}
-{% block sidebar_nav %}
-  <li><a href="{% url 'accounts:industrialist_dashboard' %}" class="active"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
-  <li><a href="{% url 'industries:list' %}"><i data-lucide="factory" class="nav-icon"></i> My Industrial Units</a></li>
-  <li><a href="{% url 'approvals:catalogue' %}"><i data-lucide="file-plus-2" class="nav-icon"></i> Apply for Approval</a></li>
-  <li><a href="{% url 'approvals:my_applications' %}"><i data-lucide="files" class="nav-icon"></i> My Applications</a></li>
-  <li><a href="{% url 'compliance:my_compliance' %}"><i data-lucide="clipboard-check" class="nav-icon"></i> Compliance</a></li>
-  <li><a href="{% url 'schemes:list' %}"><i data-lucide="landmark" class="nav-icon"></i> Government Schemes</a></li>
-  <li><a href="{% url 'grievances:my_grievances' %}"><i data-lucide="message-square-warning" class="nav-icon"></i> Grievances</a></li>
-  <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
-  <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
-{% endblock %}
 {% block topbar_title %}Industrialist Dashboard{% endblock %}
-{% block topbar_subtitle %}Overview of your applications, compliance, and schemes{% endblock %}
 
 {% block content %}
-<div class="page-header d-flex flex-column flex-md-row justify-content-between gap-3">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
   <div>
-    <h1>Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
-    <p>Track your industrial approvals, compliance obligations, and government support opportunities.</p>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Welcome, {{ request.user.first_name|default:request.user.username }}</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Track your industrial approvals, compliance obligations, and government support opportunities.</p>
   </div>
-  <div class="d-flex gap-2">
-    <a href="{% url 'approvals:catalogue' %}" class="btn btn-primary"><i data-lucide="plus" style="width:16px;height:16px;"></i> New Application</a>
-  </div>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3">
-    <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Total Applications</div><div class="stat-value">{{ total_applications }}</div></div><div class="stat-icon bg-navy-soft text-navy"><i data-lucide="files" style="width:20px;height:20px;"></i></div></div></div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Pending</div><div class="stat-value">{{ pending_applications }}</div></div><div class="stat-icon" style="background:#fff4df;color:#b45309;"><i data-lucide="clock" style="width:20px;height:20px;"></i></div></div></div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Approved</div><div class="stat-value">{{ approved_applications }}</div></div><div class="stat-icon" style="background:#e7f6ee;color:#16794e;"><i data-lucide="check-circle-2" style="width:20px;height:20px;"></i></div></div></div>
-  </div>
-  <div class="col-sm-6 col-xl-3">
-    <div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Rejected</div><div class="stat-value">{{ rejected_applications }}</div></div><div class="stat-icon" style="background:#fdecea;color:#c0392b;"><i data-lucide="x-circle" style="width:20px;height:20px;"></i></div></div></div>
+  <div class="flex items-center gap-2 shrink-0">
+    <a href="{% url 'industries:create' %}" class="ui-btn ui-btn-outline"><i data-lucide="factory"></i> Register Unit</a>
+    <a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-primary"><i data-lucide="plus"></i> New Application</a>
   </div>
 </div>
 
-<div class="row g-4">
-  <div class="col-lg-8">
-    <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
-        <span>Recent Applications</span>
-        <a href="{% url 'approvals:my_applications' %}" class="btn btn-sm btn-outline-primary">View all</a>
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Total Applications</span>
+      <i data-lucide="files" class="size-4 text-muted-foreground"></i>
+    </div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_applications }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Pending Review</span>
+      <i data-lucide="clock" class="size-4 text-muted-foreground"></i>
+    </div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ pending_applications }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Approved</span>
+      <i data-lucide="check-circle-2" class="size-4 text-muted-foreground"></i>
+    </div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ approved_applications }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5">
+      <span class="text-xs font-medium text-muted-foreground">Rejected</span>
+      <i data-lucide="x-circle" class="size-4 text-muted-foreground"></i>
+    </div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ rejected_applications }}</div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <div class="lg:col-span-8">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <div>
+          <h2 class="ui-card-title">Recent Applications</h2>
+          <p class="ui-card-description">Latest clearance submissions and statuses</p>
+        </div>
+        <a href="{% url 'approvals:my_applications' %}" class="ui-btn ui-btn-outline ui-btn-sm">View all</a>
       </div>
-      <div class="table-responsive">
-        <table class="table table-hover mb-0">
-          <thead><tr><th>Application</th><th>Approval Type</th><th>Unit</th><th>Status</th><th>Date</th></tr></thead>
+      <div class="ui-table-wrap">
+        <table class="ui-table">
+          <thead>
+            <tr>
+              <th>Application</th>
+              <th>Approval Type</th>
+              <th>Unit</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
           <tbody>
             {% for app in recent_applications %}
             <tr>
-              <td class="fw-medium"><a href="{% url 'approvals:detail' app.pk %}" class="text-decoration-none">{{ app.application_number }}</a></td>
+              <td><a href="{% url 'approvals:detail' app.pk %}" class="font-medium mono-id text-primary hover:underline no-underline">{{ app.application_number }}</a></td>
               <td>{{ app.approval_type.name }}</td>
               <td>{{ app.industrial_unit.name }}</td>
               <td><span class="badge-status status-{{ app.status }}">{{ app.get_status_display }}</span></td>
-              <td class="text-muted small">{{ app.created_at|date:"M d, Y" }}</td>
+              <td class="text-muted-foreground text-xs">{{ app.created_at|date:"M d, Y" }}</td>
             </tr>
             {% empty %}
-            <tr><td colspan="5"><div class="empty-state py-4"><div class="empty-icon"><i data-lucide="file-plus" style="width:24px;height:24px;"></i></div><h3>No applications yet</h3><p>Start by registering an industrial unit and applying for an approval.</p><a href="{% url 'approvals:catalogue' %}" class="btn btn-primary btn-sm">Browse Approvals</a></div></td></tr>
+            <tr>
+              <td colspan="5">
+                <div class="ui-empty py-8">
+                  <div class="ui-empty-icon"><i data-lucide="file-plus" class="size-5"></i></div>
+                  <h3 class="text-sm font-semibold text-foreground mb-1">No applications yet</h3>
+                  <p class="text-xs text-muted-foreground max-w-xs mb-4">Start by registering an industrial unit and applying for an approval.</p>
+                  <a href="{% url 'approvals:catalogue' %}" class="ui-btn ui-btn-primary ui-btn-sm">Browse Approvals</a>
+                </div>
+              </td>
+            </tr>
             {% endfor %}
           </tbody>
         </table>
       </div>
     </div>
   </div>
-  <div class="col-lg-4">
-    <div class="card mb-4">
-      <div class="card-header">Upcoming Compliance</div>
-      <div class="card-body">
+
+  <div class="lg:col-span-4 flex flex-col gap-6">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Upcoming Compliance</h2>
+        <a href="{% url 'compliance:my_compliance' %}" class="text-xs font-medium text-primary hover:underline no-underline">View all</a>
+      </div>
+      <div class="ui-card-content flex flex-col gap-3">
         {% for item in upcoming_deadlines %}
-        <div class="d-flex justify-content-between align-items-start {% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
-          <div>
-            <div class="fw-medium small">{{ item.compliance_rule.title|default:"Compliance item" }}</div>
-            <div class="text-muted" style="font-size:0.78rem;">{{ item.industrial_unit.name }}</div>
+        <div class="flex items-start justify-between gap-2 {% if not forloop.last %}pb-3 border-b border-border{% endif %}">
+          <div class="min-w-0">
+            <div class="text-sm font-medium text-foreground truncate">{{ item.compliance_rule.title|default:"Compliance item" }}</div>
+            <div class="text-xs text-muted-foreground truncate">{{ item.industrial_unit.name }}</div>
           </div>
-          <span class="badge-status status-pending">{{ item.due_date|date:"M d" }}</span>
+          <span class="badge-status status-pending tabular-nums shrink-0">{{ item.due_date|date:"M d" }}</span>
         </div>
         {% empty %}
-        <p class="text-muted small mb-0">No upcoming compliance deadlines.</p>
+        <p class="text-xs text-muted-foreground m-0">No upcoming compliance deadlines.</p>
         {% endfor %}
       </div>
     </div>
-    <div class="card">
-      <div class="card-header">Recommended Schemes</div>
-      <div class="card-body">
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Recommended Schemes</h2>
+        <a href="{% url 'schemes:list' %}" class="text-xs font-medium text-primary hover:underline no-underline">Browse</a>
+      </div>
+      <div class="ui-card-content flex flex-col gap-3">
         {% for scheme in recommended_schemes %}
-        <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
-          <div class="fw-medium small">{{ scheme.name }}</div>
-          <div class="text-muted" style="font-size:0.78rem;">{{ scheme.issuing_department }}</div>
+        <div class="{% if not forloop.last %}pb-3 border-b border-border{% endif %}">
+          <div class="text-sm font-medium"><a href="{% url 'schemes:detail' scheme.pk %}" class="text-foreground hover:text-primary no-underline">{{ scheme.name }}</a></div>
+          <div class="text-xs text-muted-foreground mt-0.5">{{ scheme.issuing_department }}</div>
         </div>
         {% empty %}
-        <p class="text-muted small mb-0">Scheme recommendations will appear here.</p>
+        <p class="text-xs text-muted-foreground m-0">Scheme recommendations will appear here.</p>
         {% endfor %}
       </div>
     </div>

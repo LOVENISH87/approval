@@ -12,7 +12,7 @@ from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from .decorators import admin_required, industrialist_required, inspector_required, officer_required
-from .forms import LoginForm, ProfileForm, RegistrationForm
+from .forms import AdminUserForm, LoginForm, ProfileForm, RegistrationForm
 from .models import User
 
 
@@ -254,3 +254,14 @@ def admin_users(request):
         'users': users,
         'page_title': 'User Management',
     })
+
+
+@admin_required
+def admin_user_edit(request, pk):
+    user_obj = get_object_or_404(User, pk=pk)
+    form = AdminUserForm(request.POST or None, instance=user_obj)
+    if request.method == 'POST' and form.is_valid():
+        form.save()
+        messages.success(request, 'User updated.')
+        return redirect('accounts:admin_users')
+    return render(request, 'accounts/admin_user_edit.html', {'form': form, 'user_obj': user_obj})

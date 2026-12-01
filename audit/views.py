@@ -1,13 +1,16 @@
-from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.shortcuts import render
 
+from accounts.decorators import admin_required
+from .models import AuditLog
 
-@login_required
-def list_view(request, *args, **kwargs):
-    return render(request, 'includes/placeholder.html', {
-        'page_title': 'Audit Logs',
-        'page_subtitle': 'System activity and audit trail.',
-        'page_icon': 'scroll-text',
-        'page_message': 'Audit logs will be implemented in Phase 4.',
-        'sidebar_label': 'Administration',
-    })
+
+@admin_required
+def list_view(request):
+    qs = AuditLog.objects.select_related('actor').all()
+    q = request.GET.get('q', '').strip()
+    if q:
+        qs = qs.filter(action__icontains=q)
+    paginator = Paginator(qs, 25)
+    page_obj = paginator.get_page(request.GET.get('page'))
+    return render(request, 'audit/list.html', {'page_obj': page_obj, 'q': q})

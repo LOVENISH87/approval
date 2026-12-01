@@ -1,49 +1,75 @@
 {% extends "base_dashboard.html" %}
 {% block title %}Officer Dashboard | Industrial Portal{% endblock %}
-{% block sidebar_label %}Officer{% endblock %}
-{% block sidebar_nav %}
-  <li><a href="{% url 'accounts:officer_dashboard' %}" class="active"><i data-lucide="layout-dashboard" class="nav-icon"></i> Overview</a></li>
-  <li><a href="{% url 'approvals:officer_assigned' %}"><i data-lucide="inbox" class="nav-icon"></i> Assigned Applications</a></li>
-  <li><a href="{% url 'approvals:officer_assigned' %}?status=pending"><i data-lucide="clock" class="nav-icon"></i> Pending Verification</a></li>
-  <li><a href="{% url 'notifications:list' %}"><i data-lucide="bell" class="nav-icon"></i> Notifications</a></li>
-  <li><a href="{% url 'accounts:profile' %}"><i data-lucide="settings" class="nav-icon"></i> Profile &amp; Settings</a></li>
-{% endblock %}
 {% block topbar_title %}Officer Dashboard{% endblock %}
-{% block topbar_subtitle %}Departmental review queue and processing status{% endblock %}
 
 {% block content %}
-<div class="page-header">
-  <h1>Officer Dashboard</h1>
-  <p>Review assigned applications, take action, and track departmental processing.</p>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Assigned</div><div class="stat-value">{{ total_assigned }}</div></div><div class="stat-icon bg-navy-soft text-navy"><i data-lucide="inbox" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Pending Verification</div><div class="stat-value">{{ pending_verification }}</div></div><div class="stat-icon" style="background:#fff4df;color:#b45309;"><i data-lucide="clock" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Awaiting Action</div><div class="stat-value">{{ awaiting_action }}</div></div><div class="stat-icon" style="background:#e8f1ff;color:#1d4ed8;"><i data-lucide="alert-circle" style="width:20px;height:20px;"></i></div></div></div></div>
-  <div class="col-sm-6 col-xl-3"><div class="card stat-card"><div class="d-flex justify-content-between"><div><div class="stat-label">Overdue</div><div class="stat-value">{{ overdue_applications }}</div></div><div class="stat-icon" style="background:#fdecea;color:#c0392b;"><i data-lucide="alert-triangle" style="width:20px;height:20px;"></i></div></div></div></div>
-</div>
-
-<div class="card">
-  <div class="card-header d-flex justify-content-between align-items-center">
-    <span>Assigned Applications</span>
-    <a href="{% url 'approvals:officer_assigned' %}" class="btn btn-sm btn-outline-primary">View all</a>
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-6 border-b border-border">
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-foreground m-0">Officer Dashboard</h1>
+    <p class="text-sm text-muted-foreground mt-1 mb-0">Review assigned applications, record remarks, and track departmental clearances.</p>
   </div>
-  <div class="table-responsive">
-    <table class="table table-hover mb-0">
-      <thead><tr><th>Application</th><th>Applicant</th><th>Department</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+  <a href="{% url 'approvals:officer_assigned' %}?status=pending" class="ui-btn ui-btn-primary shrink-0">Open Pending Queue</a>
+</div>
+
+<div class="ui-kpi-strip grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-border mb-6">
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Assigned</span><i data-lucide="inbox" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ total_assigned }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Pending Verification</span><i data-lucide="clock" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ pending_verification }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Awaiting Action</span><i data-lucide="alert-circle" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ awaiting_action }}</div>
+  </div>
+  <div class="ui-kpi-cell">
+    <div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-xs font-medium text-muted-foreground">Overdue</span><i data-lucide="alert-triangle" class="size-4 text-muted-foreground"></i></div>
+    <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ overdue_applications }}</div>
+  </div>
+</div>
+
+<div class="ui-card overflow-hidden">
+  <div class="ui-card-header-row">
+    <div>
+      <h2 class="ui-card-title">Assigned Applications</h2>
+      <p class="ui-card-description">Departmental review queue</p>
+    </div>
+    <a href="{% url 'approvals:officer_assigned' %}" class="ui-btn ui-btn-outline ui-btn-sm">View all</a>
+  </div>
+  <div class="ui-table-wrap">
+    <table class="ui-table">
+      <thead>
+        <tr>
+          <th>Application</th>
+          <th>Applicant</th>
+          <th>Department</th>
+          <th>Status</th>
+          <th>Updated</th>
+          <th class="text-right">Action</th>
+        </tr>
+      </thead>
       <tbody>
         {% for review in assigned_applications %}
         <tr>
-          <td class="fw-medium">{{ review.application.application_number }}</td>
+          <td class="font-medium mono-id">{{ review.application.application_number }}</td>
           <td>{{ review.application.applicant.get_full_name|default:review.application.applicant.username }}</td>
           <td>{{ review.department.name }}</td>
           <td><span class="badge-status status-{{ review.status }}">{{ review.get_status_display }}</span></td>
-          <td class="text-muted small">{{ review.updated_at|date:"M d, Y" }}</td>
-          <td><a href="{% url 'approvals:officer_review' review.pk %}" class="btn btn-sm btn-outline-primary">Review</a></td>
+          <td class="text-muted-foreground text-xs">{{ review.updated_at|date:"M d, Y" }}</td>
+          <td class="text-right"><a href="{% url 'approvals:officer_review' review.pk %}" class="ui-btn ui-btn-outline ui-btn-sm">Review</a></td>
         </tr>
         {% empty %}
-        <tr><td colspan="6"><div class="empty-state py-4"><div class="empty-icon"><i data-lucide="inbox" style="width:24px;height:24px;"></i></div><h3>No assigned applications</h3><p>Applications assigned to your department will appear here.</p></div></td></tr>
+        <tr>
+          <td colspan="6">
+            <div class="ui-empty py-8">
+              <div class="ui-empty-icon"><i data-lucide="inbox" class="size-5"></i></div>
+              <h3 class="text-sm font-semibold text-foreground mb-1">No assigned applications</h3>
+              <p class="text-xs text-muted-foreground m-0">Applications assigned to your department will appear here.</p>
+            </div>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
