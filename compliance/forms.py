@@ -5,7 +5,7 @@ from .models import ComplianceRecord, ComplianceRule
 class ComplianceRecordForm(forms.ModelForm):
     class Meta:
         model = ComplianceRecord
-        fields = ('compliance_rule', 'due_date', 'expiry_date', 'certificate_number', 'remarks', 'status')
+        fields = ('industrial_unit', 'compliance_rule', 'due_date', 'expiry_date', 'certificate_number', 'remarks', 'status')
         widgets = {
             'compliance_rule': forms.Select(attrs={'class': 'form-select'}),
             'due_date': forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
