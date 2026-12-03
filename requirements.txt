@@ -1,9 +1,5 @@
 Django>=5.2,<6.2
-psycopg2-binary>=2.9
 django-anymail[resend]>=13.0
-django-two-factor-auth>=1.17
-django-otp>=1.5
-phonenumbers>=9.0
 django-axes>=7.0
 Pillow>=11.0
 python-dotenv>=1.0

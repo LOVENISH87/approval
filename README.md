@@ -7,8 +7,8 @@ Academic prototype of an Indian industrial e-governance platform built with **Dj
 - Python / Django 6
 - Django Templates + HTML5 + CSS3 + Bootstrap 5
 - Vanilla JavaScript (minimal)
-- SQLite for local dev (PostgreSQL-ready via env)
-- django-axes, django-otp/django-two-factor-auth (installed/configured), django-anymail[Resend]
+- SQLite (PostgreSQL-ready via env; add `psycopg2-binary` to switch)
+- django-axes (login lockout), django-anymail[Resend] (email)
 
 ## Implemented (Phases 1-4)
 
