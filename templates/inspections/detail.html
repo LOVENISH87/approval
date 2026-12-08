@@ -22,6 +22,10 @@
         <dl class="grid grid-cols-12 gap-y-2.5 gap-x-3 text-sm m-0">
           <dt class="col-span-5 text-muted-foreground font-medium">Unit</dt><dd class="col-span-7 font-medium m-0">{{ inspection.industrial_unit.name }}</dd>
           <dt class="col-span-5 text-muted-foreground font-medium">Address</dt><dd class="col-span-7 m-0">{{ inspection.industrial_unit.registered_address }}</dd>
+          {% if inspection.application %}
+          <dt class="col-span-5 text-muted-foreground font-medium">Application</dt><dd class="col-span-7 font-medium mono-id m-0">{{ inspection.application.application_number }}</dd>
+          <dt class="col-span-5 text-muted-foreground font-medium">Clearance</dt><dd class="col-span-7 m-0">{{ inspection.application.approval_type.name }}</dd>
+          {% endif %}
           <dt class="col-span-5 text-muted-foreground font-medium">Scheduled</dt><dd class="col-span-7 tabular-nums m-0">{{ inspection.scheduled_date|date:"M d, Y" }}</dd>
           <dt class="col-span-5 text-muted-foreground font-medium">Completed</dt><dd class="col-span-7 tabular-nums m-0">{{ inspection.completed_date|date:"M d, Y"|default:"-" }}</dd>
           <dt class="col-span-5 text-muted-foreground font-medium">Recommendation</dt><dd class="col-span-7 m-0">{{ inspection.get_recommendation_display|default:"-" }}</dd>
@@ -29,25 +33,50 @@
       </div>
     </div>
 
+    {% if inspection.application %}
     <div class="ui-card overflow-hidden">
-      <div class="ui-card-header"><h2 class="ui-card-title">Checklist</h2></div>
+      <div class="ui-card-header"><h2 class="ui-card-title">Application Documents</h2></div>
+      <div class="ui-card-content flex flex-col gap-2.5">
+        {% for d in inspection.application.documents.all %}
+          <div class="flex items-center justify-between gap-2 {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
+            <span class="text-sm truncate">{{ d.document_name }}</span>
+            <a href="{{ d.file.url }}" target="_blank" rel="noopener" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">View</a>
+          </div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No application documents uploaded.</p>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Saved Checklist</h2>
+        {% if inspection.checklist %}<span class="ui-badge ui-badge-secondary tabular-nums">{{ inspection.checklist|length }} item{{ inspection.checklist|length|pluralize }}</span>{% endif %}
+      </div>
       <div class="ui-card-content flex flex-col gap-2.5">
         {% for c in inspection.checklist %}
         <div class="flex items-center justify-between gap-2 text-sm {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
-          <span>{{ c.item }}</span>
-          <span class="badge-status {% if c.compliant %}status-approved{% else %}status-rejected{% endif %}">{% if c.compliant %}Yes{% else %}No{% endif %}</span>
+          <span class="min-w-0">{{ c.item }}</span>
+          <span class="badge-status shrink-0 {% if c.compliant %}status-approved{% else %}status-rejected{% endif %}">{% if c.compliant %}Pass{% else %}Fail{% endif %}</span>
         </div>
         {% empty %}
-        <p class="text-xs text-muted-foreground m-0">No checklist submitted yet.</p>
+        <p class="text-xs text-muted-foreground m-0">No checklist submitted yet. Add items or load standard checks in the report form.</p>
         {% endfor %}
       </div>
     </div>
 
     <div class="ui-card overflow-hidden">
-      <div class="ui-card-header"><h2 class="ui-card-title">Evidence Photos</h2></div>
-      <div class="ui-card-content flex flex-col gap-2">
+      <div class="ui-card-header-row">
+        <h2 class="ui-card-title">Evidence Photos</h2>
+        {% if inspection.photos.all %}<span class="ui-badge ui-badge-secondary tabular-nums">{{ inspection.photos.count }}</span>{% endif %}
+      </div>
+      <div class="ui-card-content flex flex-col gap-2.5">
         {% for p in inspection.photos.all %}
-          <div><a href="{{ p.image.url }}" target="_blank" rel="noopener" class="text-xs font-medium text-primary hover:underline no-underline">{{ p.image.name|cut:"inspections/" }}</a></div>
+          <div class="flex items-center justify-between gap-2 {% if not forloop.last %}pb-2.5 border-b border-border{% endif %}">
+            <span class="text-xs text-foreground truncate">{{ p.image.name|cut:"inspections/" }}</span>
+            <a href="{{ p.image.url }}" target="_blank" rel="noopener" class="ui-btn ui-btn-outline ui-btn-sm shrink-0">View</a>
+          </div>
         {% empty %}
           <p class="text-xs text-muted-foreground m-0">No photos uploaded.</p>
         {% endfor %}
@@ -57,14 +86,45 @@
 
   <div class="lg:col-span-7">
     <div class="ui-card overflow-hidden">
-      <div class="ui-card-header"><h2 class="ui-card-title">Inspection Report</h2></div>
+      <div class="ui-card-header">
+        <h2 class="ui-card-title">Inspection Report</h2>
+        <p class="ui-card-description">{% if is_finalized %}Finalized report record (locked for further edits).{% else %}Toggle Pass/Fail checklist items, record findings, and submit your recommendation.{% endif %}</p>
+      </div>
       <div class="ui-card-content">
-        <form method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-5">
+        {% if is_finalized %}
+          <div class="ui-alert ui-alert-warning text-sm mb-4">
+            This inspection is marked <strong>{{ inspection.get_status_display }}</strong> and is locked from further changes.
+          </div>
+          <dl class="grid grid-cols-1 sm:grid-cols-12 gap-y-3 gap-x-4 text-sm m-0">
+            <dt class="sm:col-span-4 text-muted-foreground font-medium">Completed date</dt>
+            <dd class="sm:col-span-8 tabular-nums m-0">{{ inspection.completed_date|date:"M d, Y"|default:"-" }}</dd>
+            <dt class="sm:col-span-4 text-muted-foreground font-medium">Recommendation</dt>
+            <dd class="sm:col-span-8 font-medium m-0">{{ inspection.get_recommendation_display|default:"-" }}</dd>
+            <dt class="sm:col-span-4 text-muted-foreground font-medium">Findings</dt>
+            <dd class="sm:col-span-8 m-0">{{ inspection.findings|default:"-"|linebreaksbr }}</dd>
+            <dt class="sm:col-span-4 text-muted-foreground font-medium">Remarks</dt>
+            <dd class="sm:col-span-8 m-0">{{ inspection.remarks|default:"-"|linebreaksbr }}</dd>
+          </dl>
+        {% else %}
+        <form id="inspection-report-form" method="post" enctype="multipart/form-data" novalidate class="flex flex-col gap-5">
           {% csrf_token %}
+          {% if form.non_field_errors %}<div class="ui-alert ui-alert-danger text-sm">{{ form.non_field_errors|join:" " }}</div>{% endif %}
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.status.id_for_label }}">Status</label>{{ form.status }}</div>
             <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.completed_date.id_for_label }}">Completed date</label>{{ form.completed_date }}</div>
-            <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.checklist_items.id_for_label }}">Checklist items (one per line, `item | yes/no`)</label>{{ form.checklist_items }}</div>
+
+            <div class="md:col-span-2 flex flex-col gap-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label class="ui-label m-0">Inspection Checklist</label>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" id="checklist-load-defaults" class="ui-btn ui-btn-outline ui-btn-sm">Load standard checks</button>
+                  <button type="button" id="checklist-add-row" class="ui-btn ui-btn-outline ui-btn-sm"><i data-lucide="plus" class="size-3.5"></i> Add item</button>
+                </div>
+              </div>
+              <div class="hidden">{{ form.checklist_items }}</div>
+              <div id="checklist-builder" class="flex flex-col gap-2"></div>
+            </div>
+
             <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.findings.id_for_label }}">Findings</label>{{ form.findings }}{% for e in form.findings.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
             <div class="md:col-span-2 flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.remarks.id_for_label }}">Remarks</label>{{ form.remarks }}</div>
             <div class="flex flex-col gap-1.5"><label class="ui-label m-0" for="{{ form.recommendation.id_for_label }}">Recommendation</label>{{ form.recommendation }}{% for e in form.recommendation.errors %}<p class="text-xs text-destructive m-0">{{ e }}</p>{% endfor %}</div>
@@ -72,8 +132,152 @@
           </div>
           <div><button class="ui-btn ui-btn-primary" type="submit">Save Report</button></div>
         </form>
+        {% endif %}
       </div>
     </div>
   </div>
 </div>
+
+<script>
+  (function () {
+    const rawField = document.getElementById('{{ form.checklist_items.id_for_label }}');
+    const builder = document.getElementById('checklist-builder');
+    const addBtn = document.getElementById('checklist-add-row');
+    const defaultsBtn = document.getElementById('checklist-load-defaults');
+    const formEl = document.getElementById('inspection-report-form');
+    if (!rawField || !builder) return;
+
+    const DEFAULT_ITEMS = [
+      { item: 'Fire extinguishers installed and accessible', compliant: true },
+      { item: 'Emergency exits clear and properly marked', compliant: true },
+      { item: 'Effluent & pollution control systems operational', compliant: true },
+      { item: 'Electrical panels & safety signage compliant', compliant: true },
+    ];
+
+    function syncRaw() {
+      const lines = [];
+      builder.querySelectorAll('.checklist-row').forEach(row => {
+        const text = (row.querySelector('.checklist-text')?.value || '').replace(/\|/g, '-').trim();
+        if (!text) return;
+        const ok = row.dataset.compliant !== 'false';
+        lines.push(`${text} | ${ok ? 'yes' : 'no'}`);
+      });
+      rawField.value = lines.join('\n');
+    }
+
+    function applyToggleStyles(row) {
+      const ok = row.dataset.compliant !== 'false';
+      const passBtn = row.querySelector('[data-set-pass="true"]');
+      const failBtn = row.querySelector('[data-set-pass="false"]');
+      if (passBtn) {
+        passBtn.className = ok
+          ? 'px-2.5 py-1 text-xs font-medium rounded-md bg-emerald-600 text-white border-0 cursor-pointer transition-colors'
+          : 'px-2.5 py-1 text-xs font-medium rounded-md bg-transparent text-muted-foreground hover:text-foreground border-0 cursor-pointer transition-colors';
+      }
+      if (failBtn) {
+        failBtn.className = !ok
+          ? 'px-2.5 py-1 text-xs font-medium rounded-md bg-destructive text-destructive-foreground border-0 cursor-pointer transition-colors'
+          : 'px-2.5 py-1 text-xs font-medium rounded-md bg-transparent text-muted-foreground hover:text-foreground border-0 cursor-pointer transition-colors';
+      }
+    }
+
+    function addRow(itemText = '', compliant = true) {
+      const row = document.createElement('div');
+      row.className = 'checklist-row flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 rounded-xl border border-border bg-muted/20';
+      row.dataset.compliant = compliant ? 'true' : 'false';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'checklist-text form-control flex-1 min-w-0';
+      input.placeholder = 'e.g. Fire extinguishers installed and accessible';
+      input.value = itemText;
+      input.addEventListener('input', syncRaw);
+
+      const seg = document.createElement('div');
+      seg.className = 'inline-flex items-center gap-1 p-0.5 rounded-lg border border-border bg-background shrink-0';
+
+      const passBtn = document.createElement('button');
+      passBtn.type = 'button';
+      passBtn.textContent = 'Pass';
+      passBtn.dataset.setPass = 'true';
+      passBtn.addEventListener('click', () => {
+        row.dataset.compliant = 'true';
+        applyToggleStyles(row);
+        syncRaw();
+      });
+
+      const failBtn = document.createElement('button');
+      failBtn.type = 'button';
+      failBtn.textContent = 'Fail';
+      failBtn.dataset.setPass = 'false';
+      failBtn.addEventListener('click', () => {
+        row.dataset.compliant = 'false';
+        applyToggleStyles(row);
+        syncRaw();
+      });
+
+      seg.appendChild(passBtn);
+      seg.appendChild(failBtn);
+
+      const rmBtn = document.createElement('button');
+      rmBtn.type = 'button';
+      rmBtn.className = 'ui-btn ui-btn-ghost ui-btn-icon-sm shrink-0';
+      rmBtn.setAttribute('aria-label', 'Remove checklist item');
+      rmBtn.innerHTML = '<i data-lucide="x" class="size-3.5"></i>';
+      rmBtn.addEventListener('click', () => {
+        row.remove();
+        syncRaw();
+      });
+
+      row.appendChild(input);
+      row.appendChild(seg);
+      row.appendChild(rmBtn);
+      builder.appendChild(row);
+      applyToggleStyles(row);
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    // Hydrate from existing field value
+    const existingLines = (rawField.value || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (existingLines.length) {
+      existingLines.forEach(line => {
+        if (line.includes('|')) {
+          const idx = line.indexOf('|');
+          const txt = line.slice(0, idx).trim();
+          const val = line.slice(idx + 1).trim().toLowerCase();
+          addRow(txt, !['no', 'false', '0', 'non-compliant'].includes(val));
+        } else {
+          addRow(line, true);
+        }
+      });
+    } else {
+      addRow('', true);
+    }
+    syncRaw();
+
+    addBtn?.addEventListener('click', () => {
+      addRow('', true);
+      builder.lastElementChild?.querySelector('.checklist-text')?.focus();
+      syncRaw();
+    });
+
+    defaultsBtn?.addEventListener('click', () => {
+      const existingNames = new Set(
+        Array.from(builder.querySelectorAll('.checklist-text')).map(i => i.value.trim().toLowerCase()).filter(Boolean)
+      );
+      // Remove empty placeholder rows before loading defaults
+      builder.querySelectorAll('.checklist-row').forEach(r => {
+        if (!r.querySelector('.checklist-text')?.value.trim()) r.remove();
+      });
+      DEFAULT_ITEMS.forEach(d => {
+        if (!existingNames.has(d.item.toLowerCase())) {
+          addRow(d.item, d.compliant);
+        }
+      });
+      syncRaw();
+    });
+
+    formEl?.addEventListener('submit', syncRaw);
+  })();
+</script>
 {% endblock %}

@@ -29,12 +29,13 @@
   </div>
   <div class="ui-table-wrap">
     <table class="ui-table" data-sortable-table>
-      <thead><tr><th data-sort="text">Inspection</th><th data-sort="text">Unit</th><th data-sort="text">Scheduled</th><th data-sort="text">Type</th><th data-sort="text">Status</th><th class="text-right">Action</th></tr></thead>
+      <thead><tr><th data-sort="text">Inspection</th><th data-sort="text">Unit</th><th data-sort="text">Application</th><th data-sort="text">Scheduled</th><th data-sort="text">Type</th><th data-sort="text">Status</th><th class="text-right">Action</th></tr></thead>
       <tbody>
         {% for i in inspections %}
         <tr>
           <td class="font-medium mono-id">{{ i.inspection_number }}</td>
           <td>{{ i.industrial_unit.name }}</td>
+          <td class="mono-id text-xs text-muted-foreground">{{ i.application.application_number|default:"-" }}</td>
           <td class="text-muted-foreground text-xs">{{ i.scheduled_date|date:"M d, Y" }}</td>
           <td>{{ i.get_inspection_type_display }}</td>
           <td><span class="badge-status status-{{ i.status }}">{{ i.get_status_display }}</span></td>
@@ -42,7 +43,7 @@
         </tr>
         {% empty %}
         <tr>
-          <td colspan="6">
+          <td colspan="7">
             <div class="ui-empty py-8">
               <div class="ui-empty-icon"><i data-lucide="clipboard-list" class="size-5"></i></div>
               <h3 class="text-sm font-semibold text-foreground mb-1">No inspections assigned</h3>

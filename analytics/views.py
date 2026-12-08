@@ -1,5 +1,5 @@
 from collections import Counter
-from datetime import date
+from statistics import median
 
 from django.db.models import Count
 from django.shortcuts import render
@@ -9,6 +9,20 @@ from approvals.models import Application
 from compliance.models import ComplianceRecord
 from industries.models import IndustrialUnit
 from workflows.models import DepartmentalReview
+
+
+def _days(start, end):
+    return (end - start).total_seconds() / 86400
+
+
+def _turnaround(values):
+    if not values:
+        return {'count': 0, 'median': None, 'average': None}
+    return {
+        'count': len(values),
+        'median': round(median(values), 1),
+        'average': round(sum(values) / len(values), 1),
+    }
 
 
 @admin_required
@@ -37,6 +51,31 @@ def dashboard(request):
     status_labels = ['Approved', 'Pending/Review', 'Rejected', 'Draft']
     status_values = [approved, pending, rejected, Application.objects.filter(status='draft').count()]
 
+    # decision turnaround: submitted_at -> decided_at
+    turnaround = _turnaround([
+        _days(submitted, decided)
+        for submitted, decided in Application.objects.filter(
+            submitted_at__isnull=False, decided_at__isnull=False
+        ).values_list('submitted_at', 'decided_at')
+    ])
+
+    # same measure, attributed to every department that reviewed the application
+    dept_durations = {}
+    seen = set()
+    rows = DepartmentalReview.objects.filter(
+        application__submitted_at__isnull=False, application__decided_at__isnull=False
+    ).values_list('department__name', 'application_id', 'application__submitted_at', 'application__decided_at')
+    for dept_name, app_id, submitted, decided in rows:
+        key = (dept_name, app_id)
+        if key in seen:
+            continue
+        seen.add(key)
+        dept_durations.setdefault(dept_name, []).append(_days(submitted, decided))
+    dept_turnaround = [
+        {'department': name, **_turnaround(durations)}
+        for name, durations in sorted(dept_durations.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+    ]
+
     context = {
         'total_businesses': total_businesses,
         'total_apps': total_apps,
@@ -49,5 +88,7 @@ def dashboard(request):
         'dept_values': dept_values,
         'status_labels': status_labels,
         'status_values': status_values,
+        'turnaround': turnaround,
+        'dept_turnaround': dept_turnaround,
     }
     return render(request, 'analytics/dashboard.html', context)

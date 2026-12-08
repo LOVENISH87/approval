@@ -76,8 +76,8 @@ class Application(models.Model):
             new_status = self.Status.UNDER_REVIEW
         if self.status != new_status:
             self.status = new_status
-            if new_status in (self.Status.APPROVED, self.Status.REJECTED):
-                self.decided_at = timezone.now()
+            decided = new_status in (self.Status.APPROVED, self.Status.REJECTED)
+            self.decided_at = timezone.now() if decided else None
             self.save(update_fields=['status', 'decided_at', 'updated_at'])
 
 

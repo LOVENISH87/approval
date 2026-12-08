@@ -40,7 +40,7 @@
           <div id="doc-rows" class="flex flex-col gap-2.5">
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center doc-row">
               <div class="sm:col-span-5"><input type="text" name="document_name" class="form-control" placeholder="Document name"></div>
-              <div class="sm:col-span-6"><input type="file" name="document_file" class="form-control"></div>
+              <div class="sm:col-span-6"><input type="file" name="document_file_0" class="form-control"></div>
               <div class="sm:col-span-1"></div>
             </div>
           </div>
@@ -80,6 +80,14 @@
 </div>
 
 <script>
+  function reindexDocRows() {
+    const rows = document.querySelectorAll('#doc-rows .doc-row');
+    rows.forEach((row, index) => {
+      const fileInput = row.querySelector('input[type="file"]');
+      if (fileInput) fileInput.name = `document_file_${index}`;
+    });
+  }
+
   function addDocRow(nameVal = '', fileObj = null) {
     const container = document.getElementById('doc-rows');
     const firstEmpty = Array.from(container.querySelectorAll('.doc-row')).find(r => {
@@ -92,8 +100,8 @@
       row = document.createElement('div');
       row.className = 'grid grid-cols-1 sm:grid-cols-12 gap-2 items-center doc-row';
       row.innerHTML = '<div class="sm:col-span-5"><input type="text" name="document_name" class="form-control" placeholder="Document name"></div>'
-        + '<div class="sm:col-span-6"><input type="file" name="document_file" class="form-control"></div>'
-        + '<div class="sm:col-span-1 flex justify-end"><button type="button" class="ui-btn ui-btn-ghost ui-btn-icon-sm" onclick="this.closest(\'.doc-row\').remove()" aria-label="Remove row"><i data-lucide="x" class="size-3.5"></i></button></div>';
+        + '<div class="sm:col-span-6"><input type="file" class="form-control"></div>'
+        + '<div class="sm:col-span-1 flex justify-end"><button type="button" class="ui-btn ui-btn-ghost ui-btn-icon-sm" onclick="this.closest(\'.doc-row\').remove(); reindexDocRows();" aria-label="Remove row"><i data-lucide="x" class="size-3.5"></i></button></div>';
       container.appendChild(row);
       if (window.lucide) window.lucide.createIcons();
     }
@@ -107,6 +115,7 @@
       dt.items.add(fileObj);
       fileInput.files = dt.files;
     }
+    reindexDocRows();
   }
 
   const dropzone = document.getElementById('doc-dropzone');

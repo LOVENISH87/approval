@@ -1,7 +1,12 @@
+from datetime import timedelta
+
 from django import forms
+from django.utils import timezone
+
+from accounts.models import User
+from departments.models import Department
 from industries.models import IndustrialUnit
 from .models import Application, ApprovalType
-from departments.models import Department
 
 
 class ApplicationStep1Form(forms.Form):
@@ -35,6 +40,34 @@ class OfficerReviewForm(forms.Form):
     ]
     action = forms.ChoiceField(choices=ACTION_CHOICES, widget=forms.Select(attrs={'class': 'form-select'}))
     remarks = forms.CharField(widget=forms.Textarea(attrs={'class': 'form-control', 'rows': 4}), required=False)
+    schedule_inspection = forms.BooleanField(
+        required=False,
+        label='Schedule site inspection for Field Inspector',
+        widget=forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+    )
+    inspector = forms.ModelChoiceField(
+        queryset=User.objects.none(),
+        required=False,
+        label='Assign inspector',
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+    scheduled_date = forms.DateField(
+        required=False,
+        label='Inspection date',
+        widget=forms.DateInput(attrs={'class': 'form-control', 'type': 'date'}),
+    )
+
+    def __init__(self, *args, has_inspection=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        inspectors = User.objects.filter(role=User.Roles.INSPECTOR, is_active=True).order_by('username')
+        self.fields['inspector'].queryset = inspectors
+        if not self.is_bound:
+            first_insp = inspectors.first()
+            if first_insp:
+                self.fields['inspector'].initial = first_insp.pk
+            self.fields['scheduled_date'].initial = timezone.now().date() + timedelta(days=3)
+            if not has_inspection and first_insp:
+                self.fields['schedule_inspection'].initial = True
 
     def clean(self):
         cleaned = super().clean()
@@ -42,6 +75,11 @@ class OfficerReviewForm(forms.Form):
         remarks = (cleaned.get('remarks') or '').strip()
         if action in ('rejected', 'changes_requested') and not remarks:
             self.add_error('remarks', 'Remarks are required when rejecting or requesting changes.')
+        if cleaned.get('schedule_inspection'):
+            if not cleaned.get('inspector'):
+                self.add_error('inspector', 'Select an inspector when scheduling a site inspection.')
+            if not cleaned.get('scheduled_date'):
+                cleaned['scheduled_date'] = timezone.now().date() + timedelta(days=3)
         cleaned['remarks'] = remarks
         return cleaned
 

@@ -46,6 +46,52 @@
       <div class="ui-card-content"><div class="h-60"><canvas id="deptChart"></canvas></div></div>
     </div>
   </div>
+  <div class="lg:col-span-12">
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Decision Turnaround</h2></div>
+      <div class="ui-card-content">
+        {% if turnaround.count %}
+        <p class="text-xs text-muted-foreground mt-0 mb-4">Days from submission to final decision across {{ turnaround.count }} decided application{{ turnaround.count|pluralize }}.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+          <div class="border border-border rounded-lg p-4">
+            <div class="text-xs font-medium text-muted-foreground mb-1">Median decision time</div>
+            <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ turnaround.median }} <span class="text-sm font-medium text-muted-foreground">days</span></div>
+          </div>
+          <div class="border border-border rounded-lg p-4">
+            <div class="text-xs font-medium text-muted-foreground mb-1">Average decision time</div>
+            <div class="font-display text-2xl font-bold text-foreground tabular-nums">{{ turnaround.average }} <span class="text-sm font-medium text-muted-foreground">days</span></div>
+          </div>
+        </div>
+        {% if dept_turnaround %}
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead>
+              <tr class="text-left text-xs font-medium text-muted-foreground border-b border-border">
+                <th class="py-2 pr-4 font-medium">Department</th>
+                <th class="py-2 pr-4 font-medium text-right">Decided applications</th>
+                <th class="py-2 pr-4 font-medium text-right">Median days</th>
+                <th class="py-2 font-medium text-right">Average days</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in dept_turnaround %}
+              <tr class="border-b border-border last:border-0">
+                <td class="py-2 pr-4 text-foreground">{{ d.department }}</td>
+                <td class="py-2 pr-4 text-right tabular-nums text-muted-foreground">{{ d.count }}</td>
+                <td class="py-2 pr-4 text-right tabular-nums font-medium text-foreground">{{ d.median }}</td>
+                <td class="py-2 text-right tabular-nums font-medium text-foreground">{{ d.average }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+        {% else %}
+        <p class="text-sm text-muted-foreground m-0">No application has a final decision yet, so there is no turnaround time to report.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
 </div>
 
 {{ month_labels|json_script:"month-labels" }}

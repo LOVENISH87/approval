@@ -53,7 +53,7 @@
         <p class="text-xs text-muted-foreground leading-relaxed m-0">Your application will be routed to the relevant departments for parallel review. This is an academic prototype — no real government submission is made.</p>
         <form method="post" class="flex flex-col gap-2">
           {% csrf_token %}
-          <button class="ui-btn ui-btn-primary w-full" type="submit">Submit Application</button>
+          <button class="ui-btn ui-btn-primary w-full" type="submit">{% if application.status == 'changes_requested' %}Resubmit Application{% else %}Submit Application{% endif %}</button>
           <a href="{% url 'approvals:apply' %}?step=3" class="ui-btn ui-btn-outline w-full">Back</a>
         </form>
       </div>

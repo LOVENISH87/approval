@@ -10,6 +10,9 @@
   </div>
   <div class="flex items-center gap-2 shrink-0">
     <span class="badge-status status-{{ application.status }}">{{ application.get_status_display }}</span>
+    {% if application.status == 'changes_requested' %}
+    <a href="{% url 'approvals:revise' application.pk %}" class="ui-btn ui-btn-primary ui-btn-sm">Revise &amp; Resubmit</a>
+    {% endif %}
     <a href="{% url 'approvals:my_applications' %}" class="ui-btn ui-btn-outline ui-btn-sm">Back</a>
   </div>
 </div>
@@ -124,6 +127,27 @@
           <p class="text-xs text-muted-foreground m-0">Submit the application to start departmental reviews.</p>
         {% endif %}
         {% endwith %}
+      </div>
+    </div>
+
+    <div class="ui-card overflow-hidden">
+      <div class="ui-card-header"><h2 class="ui-card-title">Site Inspections</h2></div>
+      <div class="ui-card-content flex flex-col gap-3">
+        {% for insp in application.inspections.all %}
+          <div class="{% if not forloop.last %}pb-3 border-b border-border{% endif %}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-medium mono-id text-foreground">{{ insp.inspection_number }}</span>
+              <span class="badge-status status-{{ insp.status }}">{{ insp.get_status_display }}</span>
+            </div>
+            <div class="text-xs text-muted-foreground mt-1">
+              {{ insp.scheduled_date|date:"M d, Y" }}
+              {% if insp.recommendation %} &middot; <strong>{{ insp.get_recommendation_display }}</strong>{% endif %}
+            </div>
+            {% if insp.findings %}<p class="text-xs text-foreground mt-1.5 mb-0">{{ insp.findings }}</p>{% endif %}
+          </div>
+        {% empty %}
+          <p class="text-xs text-muted-foreground m-0">No site inspection scheduled yet.</p>
+        {% endfor %}
       </div>
     </div>
   </div>

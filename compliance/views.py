@@ -4,20 +4,28 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import admin_required, industrialist_required
-from industries.models import IndustrialUnit
 from .forms import ComplianceRecordForm, ComplianceRuleForm
 from .models import ComplianceRecord, ComplianceRule
 
 
+def _add_one_year(value):
+    try:
+        return value.replace(year=value.year + 1)
+    except ValueError:  # 29 February
+        return value.replace(month=2, day=28, year=value.year + 1)
+
+
 def _sync_status(record):
     today = date.today()
-    if record.status != ComplianceRecord.Status.COMPLIANT:
-        if record.expiry_date and record.expiry_date < today:
-            record.status = ComplianceRecord.Status.EXPIRED
-        elif record.due_date < today:
-            record.status = ComplianceRecord.Status.OVERDUE
-        elif record.status not in (ComplianceRecord.Status.PENDING,):
-            record.status = ComplianceRecord.Status.PENDING
+    # Expiry applies to every record, including compliant/renewed ones.
+    if record.expiry_date and record.expiry_date < today:
+        record.status = ComplianceRecord.Status.EXPIRED
+    elif record.status == ComplianceRecord.Status.COMPLIANT:
+        return
+    elif record.due_date < today:
+        record.status = ComplianceRecord.Status.OVERDUE
+    else:
+        record.status = ComplianceRecord.Status.PENDING
 
 
 @industrialist_required
@@ -37,17 +45,9 @@ def my_compliance(request):
 
 @industrialist_required
 def create_record(request):
-    form = ComplianceRecordForm(request.POST or None)
-    form.fields['compliance_rule'].queryset = ComplianceRule.objects.filter(is_active=True)
-    # limit units to owner - need to set queryset dynamically; easier to add field manually
-    from django import forms as djforms
-    form.fields['industrial_unit'] = djforms.ModelChoiceField(queryset=IndustrialUnit.objects.filter(owner=request.user), widget=djforms.Select(attrs={'class': 'form-select'}))
-    form.order_fields(['industrial_unit', 'compliance_rule', 'due_date', 'expiry_date', 'certificate_number', 'status', 'remarks'])
+    form = ComplianceRecordForm(request.POST or None, user=request.user)
     if request.method == 'POST' and form.is_valid():
         rec = form.save(commit=False)
-        if rec.industrial_unit.owner != request.user:
-            messages.error(request, 'Invalid industrial unit.')
-            return redirect('compliance:my_compliance')
         _sync_status(rec)
         rec.save()
         messages.success(request, 'Compliance record added.')
@@ -61,11 +61,10 @@ def renew_record(request, pk):
     if request.method == 'POST':
         rec.status = ComplianceRecord.Status.COMPLIANT
         rec.last_renewed_at = date.today()
-        # extend due date by a year as simple demo
-        try:
-            rec.due_date = rec.due_date.replace(year=rec.due_date.year + 1)
-        except ValueError:
-            rec.due_date = rec.due_date.replace(month=2, day=28, year=rec.due_date.year + 1)
+        # Renewal rolls both dates forward, otherwise the record would expire again on the next view.
+        rec.due_date = _add_one_year(rec.due_date)
+        if rec.expiry_date:
+            rec.expiry_date = _add_one_year(rec.expiry_date)
         rec.save()
         messages.success(request, 'Compliance record marked renewed.')
         return redirect('compliance:my_compliance')
