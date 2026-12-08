@@ -100,3 +100,14 @@ class SchemeTests(TestCase):
         })
         self.assertEqual(res.status_code, 302)
         self.assertTrue(GovernmentScheme.objects.filter(name='Solar Rooftop Subsidy').exists())
+
+    def test_admin_cannot_create_blank_scheme(self):
+        self.client.force_login(self.admin)
+        res = self.client.post(reverse('schemes:admin_list'), {})
+        self.assertEqual(res.status_code, 200)
+        self.assertFalse(GovernmentScheme.objects.filter(name='').exists())
+
+    def test_detail_is_restricted_to_industrialists(self):
+        self.client.force_login(self.admin)
+        res = self.client.get(reverse('schemes:detail', args=[self.active.pk]))
+        self.assertEqual(res.status_code, 302)

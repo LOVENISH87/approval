@@ -17,9 +17,39 @@ class AuthTests(TestCase):
         self.client.force_login(self.user)
         res = self.client.get(reverse('accounts:dashboard_redirect'))
         self.assertEqual(res.status_code, 302)
-        self.assertIn('/dashboard/industrialist/', res.url)
+        self.assertIn('/dashboard/applicant/', res.url)
 
     def test_role_protection(self):
         self.client.force_login(self.user)
         res = self.client.get(reverse('accounts:officer_dashboard'))
         self.assertEqual(res.status_code, 302)  # redirected away
+
+    def test_superuser_admin_cannot_access_other_role_tasks(self):
+        admin = User.objects.create_user(
+            username='adm1', password='Testpass123!', role=User.Roles.ADMIN,
+            email='a@example.com', is_staff=True, is_superuser=True,
+        )
+        self.client.force_login(admin)
+        self.assertEqual(self.client.get(reverse('accounts:admin_dashboard')).status_code, 200)
+        for route in ('accounts:applicant_dashboard', 'accounts:officer_dashboard', 'accounts:inspector_dashboard'):
+            res = self.client.get(reverse(route))
+            self.assertEqual(res.status_code, 302)
+
+    def test_admin_can_assign_officer_department(self):
+        from departments.models import Department
+        dept = Department.objects.create(name='Environment', code='ENV')
+        admin = User.objects.create_user(username='adm2', password='Testpass123!', role=User.Roles.ADMIN, email='a2@example.com')
+        self.client.force_login(admin)
+        res = self.client.post(reverse('accounts:admin_user_edit', args=[self.officer.pk]), {
+            'first_name': 'Off',
+            'last_name': 'One',
+            'email': 'o@example.com',
+            'phone': '',
+            'role': User.Roles.OFFICER,
+            'department': dept.pk,
+            'is_active': 'on',
+            'email_verified': 'on',
+        })
+        self.assertEqual(res.status_code, 302)
+        self.officer.profile.refresh_from_db()
+        self.assertEqual(self.officer.profile.department, dept)

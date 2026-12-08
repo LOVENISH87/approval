@@ -6,7 +6,7 @@ from .models import User, UserProfile
 
 class LoginForm(AuthenticationForm):
     username = forms.CharField(
-        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username or email', 'autofocus': True})
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Username', 'autofocus': True})
     )
     password = forms.CharField(
         widget=forms.PasswordInput(attrs={'class': 'form-control', 'placeholder': 'Password'})
@@ -15,10 +15,10 @@ class LoginForm(AuthenticationForm):
 
 class RegistrationForm(UserCreationForm):
     role = forms.ChoiceField(
-        choices=[(User.Roles.INDUSTRIALIST, 'Industrialist / Business Owner')],
+        choices=[(User.Roles.INDUSTRIALIST, 'Applicant / Business Owner')],
         initial=User.Roles.INDUSTRIALIST,
         widget=forms.Select(attrs={'class': 'form-select'}),
-        help_text='Self-registration is available for industrialists. Officer, inspector, and admin accounts are provisioned by administrators.',
+        help_text='Self-registration is available for applicants. Officer, inspector, and admin accounts are provisioned by administrators.',
     )
 
     class Meta:
@@ -43,7 +43,7 @@ class RegistrationForm(UserCreationForm):
     def clean_role(self):
         role = self.cleaned_data['role']
         if role != User.Roles.INDUSTRIALIST:
-            raise forms.ValidationError('Only industrialist self-registration is allowed.')
+            raise forms.ValidationError('Only applicant self-registration is allowed.')
         return role
 
     def clean_email(self):
@@ -78,12 +78,24 @@ class ProfileForm(forms.ModelForm):
             self.fields['email'].initial = self.user.email
             self.fields['phone'].initial = self.user.phone
 
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        qs = User.objects.filter(email__iexact=email)
+        if self.user:
+            qs = qs.exclude(pk=self.user.pk)
+        if qs.exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
     def save(self, commit=True):
         profile = super().save(commit=False)
         if self.user:
             self.user.first_name = self.cleaned_data['first_name']
             self.user.last_name = self.cleaned_data['last_name']
-            self.user.email = self.cleaned_data['email']
+            new_email = self.cleaned_data['email']
+            if self.user.email != new_email:
+                self.user.email = new_email
+                self.user.email_verified = False
             self.user.phone = self.cleaned_data.get('phone', '')
             if commit:
                 self.user.save()
@@ -104,15 +116,38 @@ class StyledSetPasswordForm(SetPasswordForm):
 
 
 class AdminUserForm(forms.ModelForm):
+    department = forms.ModelChoiceField(
+        queryset=None,
+        required=False,
+        widget=forms.Select(attrs={'class': 'form-select'}),
+        help_text='Required for Government Officers to access their departmental review queue.',
+    )
+
     class Meta:
         model = User
-        fields = ('first_name','last_name','email','phone','role','is_active','email_verified')
+        fields = ('first_name', 'last_name', 'email', 'phone', 'role', 'is_active', 'email_verified')
         widgets = {
-            'first_name': forms.TextInput(attrs={'class':'form-control'}),
-            'last_name': forms.TextInput(attrs={'class':'form-control'}),
-            'email': forms.EmailInput(attrs={'class':'form-control'}),
-            'phone': forms.TextInput(attrs={'class':'form-control'}),
-            'role': forms.Select(attrs={'class':'form-select'}),
-            'is_active': forms.CheckboxInput(attrs={'class':'form-check-input'}),
-            'email_verified': forms.CheckboxInput(attrs={'class':'form-check-input'}),
+            'first_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'last_name': forms.TextInput(attrs={'class': 'form-control'}),
+            'email': forms.EmailInput(attrs={'class': 'form-control'}),
+            'phone': forms.TextInput(attrs={'class': 'form-control'}),
+            'role': forms.Select(attrs={'class': 'form-select'}),
+            'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+            'email_verified': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        from departments.models import Department
+        super().__init__(*args, **kwargs)
+        self.fields['department'].queryset = Department.objects.filter(is_active=True)
+        if self.instance and self.instance.pk:
+            profile, _ = UserProfile.objects.get_or_create(user=self.instance)
+            self.fields['department'].initial = profile.department_id
+
+    def save(self, commit=True):
+        user = super().save(commit=commit)
+        if commit:
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            profile.department = self.cleaned_data.get('department')
+            profile.save(update_fields=['department'])
+        return user

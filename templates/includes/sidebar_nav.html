@@ -5,7 +5,7 @@
       <div data-slot="sidebar-group-content">
         <ul data-slot="sidebar-menu">
           <li data-slot="sidebar-menu-item">
-            <a href="{% url 'accounts:industrialist_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'industrialist_dashboard' %}true{% else %}false{% endif %}">
+            <a href="{% url 'accounts:applicant_dashboard' %}" title="Overview" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'accounts' and url == 'applicant_dashboard' %}true{% else %}false{% endif %}">
               <i data-lucide="layout-dashboard"></i><span class="sidebar-hide-collapsed truncate">Overview</span>
             </a>
           </li>
@@ -219,6 +219,11 @@
           <li data-slot="sidebar-menu-item">
             <a href="{% url 'compliance:admin_rules' %}" title="Compliance Rules" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'compliance' %}true{% else %}false{% endif %}">
               <i data-lucide="clipboard-check"></i><span class="sidebar-hide-collapsed truncate">Compliance Rules</span>
+            </a>
+          </li>
+          <li data-slot="sidebar-menu-item">
+            <a href="{% url 'inspections:admin_list' %}" title="Inspections" data-cmd-item data-slot="sidebar-menu-button" data-active="{% if ns == 'inspections' %}true{% else %}false{% endif %}">
+              <i data-lucide="clipboard-list"></i><span class="sidebar-hide-collapsed truncate">Inspections</span>
             </a>
           </li>
           <li data-slot="sidebar-menu-item">

@@ -1,9 +1,9 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.decorators import admin_required, industrialist_required
+from .forms import GovernmentSchemeForm
 from .models import GovernmentScheme
 
 
@@ -40,31 +40,24 @@ def list_view(request):
     })
 
 
-@login_required
+@industrialist_required
 def detail(request, pk):
     scheme = get_object_or_404(GovernmentScheme, pk=pk, is_active=True)
-    template = 'schemes/detail.html'
-    return render(request, template, {'scheme': scheme})
+    return render(request, 'schemes/detail.html', {'scheme': scheme})
 
 
 @admin_required
 def admin_list(request):
-    if request.method == 'POST':
-        # quick create
-        GovernmentScheme.objects.create(
-            name=request.POST.get('name', '').strip(),
-            issuing_department=request.POST.get('issuing_department', '').strip(),
-            category=request.POST.get('category', 'subsidy'),
-            financial_benefits=request.POST.get('financial_benefits', '').strip(),
-            eligibility_criteria=request.POST.get('eligibility_criteria', '').strip(),
-            required_documents=request.POST.get('required_documents', '').strip(),
-            target_industry=request.POST.get('target_industry', '').strip(),
-            target_business_size=request.POST.get('target_business_size', '').strip(),
-            official_link=request.POST.get('official_link', '').strip(),
-            is_demo=True,
-            is_active=True,
-        )
+    form = GovernmentSchemeForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        scheme = form.save(commit=False)
+        scheme.is_active = True
+        scheme.save()
         messages.success(request, 'Scheme added.')
         return redirect('schemes:admin_list')
     schemes = GovernmentScheme.objects.all()
-    return render(request, 'schemes/admin_list.html', {'schemes': schemes, 'categories': GovernmentScheme.Category.choices})
+    return render(request, 'schemes/admin_list.html', {
+        'schemes': schemes,
+        'form': form,
+        'categories': GovernmentScheme.Category.choices,
+    })

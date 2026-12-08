@@ -12,8 +12,8 @@ from workflows.models import DepartmentalReview
 
 DEMO_USERS = [
     {
-        'username': 'industrialist',
-        'email': 'industrialist@demo.local',
+        'username': 'applicant',
+        'email': 'applicant@demo.local',
         'first_name': 'Rahul',
         'last_name': 'Sharma',
         'role': User.Roles.INDUSTRIALIST,
@@ -29,6 +29,39 @@ DEMO_USERS = [
         'department_code': 'ENV',
         'employee_id': 'GOV-ENV-001',
         'designation': 'Environmental Officer',
+    },
+    {
+        'username': 'officer_fire',
+        'email': 'officer_fire@demo.local',
+        'first_name': 'Vikram',
+        'last_name': 'Nair',
+        'role': User.Roles.OFFICER,
+        'phone': '+91-9876543214',
+        'department_code': 'FIRE',
+        'employee_id': 'GOV-FIRE-001',
+        'designation': 'Fire Safety Officer',
+    },
+    {
+        'username': 'officer_land',
+        'email': 'officer_land@demo.local',
+        'first_name': 'Meera',
+        'last_name': 'Kulkarni',
+        'role': User.Roles.OFFICER,
+        'phone': '+91-9876543215',
+        'department_code': 'LAND',
+        'employee_id': 'GOV-LAND-001',
+        'designation': 'Land & Planning Officer',
+    },
+    {
+        'username': 'officer_lab',
+        'email': 'officer_lab@demo.local',
+        'first_name': 'Rohan',
+        'last_name': 'Verma',
+        'role': User.Roles.OFFICER,
+        'phone': '+91-9876543216',
+        'department_code': 'LAB',
+        'employee_id': 'GOV-LAB-001',
+        'designation': 'Labour Compliance Officer',
     },
     {
         'username': 'inspector',
@@ -123,6 +156,13 @@ class Command(BaseCommand):
     def _create_users(self, departments):
         password = 'Demo@12345'
         users = {}
+        # Migrate legacy demo username 'industrialist' -> 'applicant' while preserving owned records
+        if not User.objects.filter(username='applicant').exists():
+            legacy = User.objects.filter(username='industrialist').first()
+            if legacy:
+                legacy.username = 'applicant'
+                legacy.email = 'applicant@demo.local'
+                legacy.save(update_fields=['username', 'email'])
         for raw in DEMO_USERS:
             data = dict(raw)
             dept_code = data.pop('department_code', None)
@@ -171,7 +211,7 @@ class Command(BaseCommand):
         from grievances.models import Grievance, GrievanceMessage
         from datetime import date, timedelta
 
-        industrialist = users.get('industrialist')
+        industrialist = users.get('applicant')
         inspector = users.get('inspector')
         if not industrialist:
             return
@@ -190,7 +230,7 @@ class Command(BaseCommand):
                 'land_details': '2 acres, leased, MIDC industrial zone',
                 'contact_person': 'Rahul Sharma',
                 'contact_phone': '+91-9876543210',
-                'contact_email': 'industrialist@demo.local',
+                'contact_email': 'applicant@demo.local',
                 'gstin': '27AABCP1234Q1ZS',
                 'pan': 'AABCP1234Q',
             }
@@ -209,13 +249,16 @@ class Command(BaseCommand):
                         'commencement_date': '2026-12-15',
                         'additional_details': 'Includes new ETP unit and air filtration system.',
                     },
-                    'submitted_at': timezone.now(),
+                    # Submitted a while ago so the sample SLA is genuinely past due.
+                    'submitted_at': timezone.now() - timedelta(days=60),
                 }
             )
             if created or not app.departmental_reviews.exists():
                 app.status = Application.Status.UNDER_REVIEW
                 app.submitted_at = app.submitted_at or timezone.now()
                 app.save()
+                sla_due = (app.submitted_at or timezone.now()).date() + timedelta(
+                    days=app.approval_type.estimated_processing_days)
                 for code, status, remarks in [
                     ('ENV', DepartmentalReview.Status.UNDER_REVIEW, 'EIA report under technical evaluation.'),
                     ('FIRE', DepartmentalReview.Status.APPROVED, 'Fire safety plan meets requirements.'),
@@ -227,7 +270,7 @@ class Command(BaseCommand):
                         continue
                     DepartmentalReview.objects.update_or_create(
                         application=app, department=dept,
-                        defaults={'status': status, 'remarks': remarks}
+                        defaults={'status': status, 'remarks': remarks, 'due_date': sla_due}
                     )
                 ApplicationHistory.objects.get_or_create(application=app, action='Submitted', defaults={'description': 'Sample application submitted for demo.', 'actor': industrialist})
                 ApplicationHistory.objects.get_or_create(application=app, action='Department review: Approved', defaults={'description': 'Fire and Safety Department: Fire safety plan meets requirements.', 'actor': users.get('officer')})
@@ -244,7 +287,7 @@ class Command(BaseCommand):
         rule, _ = ComplianceRule.objects.update_or_create(title='Pollution Control NOC Renewal', defaults={'description':'Annual renewal of pollution NOC','category':'Environment','severity':'high','department':departments.get('ENV')})
         ComplianceRecord.objects.update_or_create(industrial_unit=unit, compliance_rule=rule, defaults={'due_date':date.today()+timedelta(days=30), 'expiry_date':date.today()+timedelta(days=30), 'status':'pending', 'certificate_number':'PCB-2025-001'})
         rule2, _ = ComplianceRule.objects.update_or_create(title='Fire Safety Certificate', defaults={'description':'Fire safety compliance certificate','category':'Fire Safety','severity':'medium','department':departments.get('FIRE')})
-        ComplianceRecord.objects.update_or_create(industrial_unit=unit, compliance_rule=rule2, defaults={'due_date':date.today()-timedelta(days=10), 'expiry_date':date.today()-timedelta(days=10), 'status':'overdue', 'certificate_number':'FS-2024-045'})
+        ComplianceRecord.objects.update_or_create(industrial_unit=unit, compliance_rule=rule2, defaults={'due_date':date.today()-timedelta(days=10), 'expiry_date':date.today()+timedelta(days=300), 'status':'overdue', 'certificate_number':'FS-2024-045'})
 
         # Inspection
         if inspector:

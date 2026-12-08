@@ -27,7 +27,7 @@
           <div class="flex items-center gap-3 min-w-0">
             <span class="size-8 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 grid place-items-center shrink-0"><i data-lucide="factory" class="size-4"></i></span>
             <div class="min-w-0">
-              <div class="text-xs font-semibold text-zinc-100">Industrialist</div>
+              <div class="text-xs font-semibold text-zinc-100">Applicant</div>
               <div class="text-[11px] text-zinc-400 truncate">Units, 4-step applications, compliance &amp; schemes</div>
             </div>
           </div>
@@ -133,7 +133,7 @@
           </form>
 
           <p class="text-center text-xs text-muted-foreground mt-5 mb-0">
-            New industrialist? <a href="{% url 'accounts:register' %}" class="font-medium text-foreground hover:underline no-underline">Create an account</a>
+            New applicant? <a href="{% url 'accounts:register' %}" class="font-medium text-foreground hover:underline no-underline">Create an account</a>
           </p>
 
           <div class="my-5 border-t border-border"></div>
@@ -144,17 +144,17 @@
               <span class="text-muted-foreground">Pass: <code class="mono-id bg-muted px-1.5 py-0.5 rounded-md border border-border">Demo@12345</code></span>
             </div>
             <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="fillDemo('industrialist')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
+              <button type="button" onclick="fillDemo('applicant')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
                 <i data-lucide="factory" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
                 <div class="min-w-0">
-                  <div class="text-xs font-medium text-foreground leading-tight">Industrialist</div>
-                  <div class="mono-id text-[11px] text-muted-foreground truncate">industrialist</div>
+                  <div class="text-xs font-medium text-foreground leading-tight">Applicant</div>
+                  <div class="mono-id text-[11px] text-muted-foreground truncate">applicant</div>
                 </div>
               </button>
               <button type="button" onclick="fillDemo('officer')" class="group flex items-center gap-2.5 px-3 py-2 rounded-xl border border-border bg-muted/30 hover:bg-accent text-left cursor-pointer transition-colors">
                 <i data-lucide="building" class="size-4 text-muted-foreground group-hover:text-foreground shrink-0"></i>
                 <div class="min-w-0">
-                  <div class="text-xs font-medium text-foreground leading-tight">Officer</div>
+                  <div class="text-xs font-medium text-foreground leading-tight">Officer (ENV)</div>
                   <div class="mono-id text-[11px] text-muted-foreground truncate">officer</div>
                 </div>
               </button>
@@ -172,6 +172,12 @@
                   <div class="mono-id text-[11px] text-muted-foreground truncate">admin</div>
                 </div>
               </button>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap pt-0.5">
+              <span class="text-[11px] text-muted-foreground mr-0.5">Other depts:</span>
+              <button type="button" onclick="fillDemo('officer_fire')" class="px-2 py-1 rounded-lg border border-border bg-muted/30 hover:bg-accent text-[11px] font-medium text-foreground cursor-pointer transition-colors">Fire (<span class="mono-id text-muted-foreground">officer_fire</span>)</button>
+              <button type="button" onclick="fillDemo('officer_land')" class="px-2 py-1 rounded-lg border border-border bg-muted/30 hover:bg-accent text-[11px] font-medium text-foreground cursor-pointer transition-colors">Land (<span class="mono-id text-muted-foreground">officer_land</span>)</button>
+              <button type="button" onclick="fillDemo('officer_lab')" class="px-2 py-1 rounded-lg border border-border bg-muted/30 hover:bg-accent text-[11px] font-medium text-foreground cursor-pointer transition-colors">Labour (<span class="mono-id text-muted-foreground">officer_lab</span>)</button>
             </div>
           </div>
         </div>

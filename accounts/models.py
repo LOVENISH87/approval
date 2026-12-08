@@ -4,7 +4,7 @@ from django.db import models
 
 class User(AbstractUser):
     class Roles(models.TextChoices):
-        INDUSTRIALIST = 'industrialist', 'Industrialist'
+        INDUSTRIALIST = 'industrialist', 'Applicant'
         OFFICER = 'officer', 'Government Officer'
         INSPECTOR = 'inspector', 'Inspector'
         ADMIN = 'admin', 'Super Administrator'

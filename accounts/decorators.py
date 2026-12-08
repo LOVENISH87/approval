@@ -10,7 +10,7 @@ def role_required(*roles):
         @wraps(view_func)
         @login_required
         def _wrapped(request, *args, **kwargs):
-            if request.user.is_superuser or request.user.role in roles:
+            if request.user.role in roles or (request.user.is_superuser and 'admin' in roles):
                 return view_func(request, *args, **kwargs)
             messages.error(request, 'You do not have permission to access that page.')
             return redirect('accounts:dashboard_redirect')

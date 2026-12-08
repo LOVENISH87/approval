@@ -13,7 +13,7 @@ from django.utils.http import urlsafe_base64_decode, urlsafe_base64_encode
 
 from .decorators import admin_required, industrialist_required, inspector_required, officer_required
 from .forms import AdminUserForm, LoginForm, ProfileForm, RegistrationForm
-from .models import User
+from .models import User, UserProfile
 
 
 def home(request):
@@ -117,7 +117,7 @@ def logout_view(request):
 def dashboard_redirect(request):
     role = request.user.role
     if role == User.Roles.INDUSTRIALIST:
-        return redirect('accounts:industrialist_dashboard')
+        return redirect('accounts:applicant_dashboard')
     if role == User.Roles.OFFICER:
         return redirect('accounts:officer_dashboard')
     if role == User.Roles.INSPECTOR:
@@ -142,7 +142,7 @@ def _industrialist_context(user):
         from approvals.models import Application
         qs = Application.objects.filter(applicant=user)
         ctx['total_applications'] = qs.count()
-        ctx['pending_applications'] = qs.filter(status__in=['submitted', 'under_review', 'pending']).count()
+        ctx['pending_applications'] = qs.filter(status__in=['submitted', 'under_review', 'changes_requested']).count()
         ctx['approved_applications'] = qs.filter(status='approved').count()
         ctx['rejected_applications'] = qs.filter(status='rejected').count()
         ctx['recent_applications'] = qs.select_related('approval_type', 'industrial_unit').order_by('-created_at')[:5]
@@ -182,6 +182,9 @@ def officer_dashboard(request):
         qs = DepartmentalReview.objects.all()
         if dept:
             qs = qs.filter(department=dept)
+        elif not request.user.is_superuser:
+            # An officer without a department must not see every department's queue.
+            qs = qs.none()
         ctx['total_assigned'] = qs.count()
         ctx['pending_verification'] = qs.filter(status__in=['pending', 'not_started']).count()
         ctx['awaiting_action'] = qs.filter(status__in=['pending', 'under_review', 'changes_requested']).count()
@@ -225,7 +228,7 @@ def admin_dashboard(request):
         approved = Application.objects.filter(status='approved').count()
         ctx['total_applications'] = total
         ctx['approval_rate'] = round((approved / total) * 100) if total else 0
-        ctx['pending_actions'] = Application.objects.filter(status__in=['submitted', 'under_review', 'pending']).count()
+        ctx['pending_actions'] = Application.objects.filter(status__in=['submitted', 'under_review', 'changes_requested']).count()
     except Exception:
         pass
     try:
@@ -249,7 +252,7 @@ def profile(request):
 
 @admin_required
 def admin_users(request):
-    users = User.objects.select_related('profile').order_by('-date_joined')
+    users = User.objects.select_related('profile', 'profile__department').order_by('-date_joined')
     return render(request, 'accounts/admin_users.html', {
         'users': users,
         'page_title': 'User Management',
@@ -261,7 +264,17 @@ def admin_user_edit(request, pk):
     user_obj = get_object_or_404(User, pk=pk)
     form = AdminUserForm(request.POST or None, instance=user_obj)
     if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, 'User updated.')
-        return redirect('accounts:admin_users')
+        updated = form.save(commit=False)
+        losing_own_access = updated.pk == request.user.pk and (
+            not updated.is_active or (updated.role != User.Roles.ADMIN and not updated.is_superuser)
+        )
+        if losing_own_access:
+            form.add_error(None, 'You cannot deactivate your own account or remove your own admin access.')
+        else:
+            updated.save()
+            profile_obj, _ = UserProfile.objects.get_or_create(user=updated)
+            profile_obj.department = form.cleaned_data.get('department')
+            profile_obj.save(update_fields=['department'])
+            messages.success(request, 'User updated.')
+            return redirect('accounts:admin_users')
     return render(request, 'accounts/admin_user_edit.html', {'form': form, 'user_obj': user_obj})
